@@ -1,0 +1,65 @@
+wait 1150
+expect transition 0
+# Browse across a bar line. Only the final detent should become a track.
+turn PRESET 4 120
+wait 400
+expect phase 0
+expect style 3
+expect queued 8
+wait 1600
+expect phase 1
+expect track 1
+shot mixing.png
+wait 5400
+expect phase 4
+expect track 1
+wait 1700
+expect phase 5
+expect style 7
+expect track 2
+wait 6900
+expect phase 0
+expect track 2
+press SEL
+tapkey w7
+release SEL
+expect transition 1
+tapkey w15
+wait 1740
+expect phase 1
+expect sec 1
+wait 1800
+expect phase 2
+expect sec 2
+wait 6800
+expect phase 6
+expect sec 0
+expect style 8
+wait 1800
+press SEL
+tapkey w7
+release SEL
+expect transition 2
+tapkey w15
+wait 1800
+expect style 0
+expect track 4
+press SEL
+tapkey w7
+release SEL
+expect transition 0
+tapkey w15
+wait 1900
+expect phase >0
+tap PLAY
+wait 200
+expect playing 0
+expect phase 0
+turn PRESET 2 100
+expect style 2
+tap PLAY
+wait 2500
+expect playing 1
+expect style 2
+expect phase 0
+expect parsbad 0

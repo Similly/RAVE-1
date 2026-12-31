@@ -38,3 +38,7 @@ body{margin:0;background:#101211;color:#f4f6ed;font:17px/1.55 Arial,sans-serif}
 .emu main{margin-top:24px}
 .emu.stream .top{display:none}
 @media(max-width:480px){.top{gap:10px;font-size:13px}.top a:first-child{width:100%}.wrap h1{font-size:23vw}.actions{flex-wrap:wrap}.install main{padding-top:26px}}
+
+.home .displays{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:24px;margin:36px 0}
+.home .displays figure{margin:0;text-align:center;font-size:15px}
+.home .displays img{display:block;width:min(100%,240px);margin:0 auto 14px;border:1px solid #383542;border-radius:10px}

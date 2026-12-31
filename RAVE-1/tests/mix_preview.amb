@@ -1,0 +1,10 @@
+wait 27042
+wav Mix-142.wav
+wait 2550
+turn PRESET 1
+wait 20000
+wavstop
+expect track 2
+expect style 4
+expect tempo 142
+expect phase 0

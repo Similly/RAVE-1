@@ -141,9 +141,11 @@ body.stream .ctl.knob.sv-turn > circle:first-child { stroke: #ff9a3c; stroke-wid
 <main>
 <header>
   <h1>RAVE-1</h1>
-  <p>hypnotic techno and acid for the FM-1, in the browser: the same code the FM-1 runs</p>
+  <p>Press <b>GLO</b> for settings or hold <b>SEL</b> for quick actions.</p>
 </header>
 
+<details style="text-align:center;margin:10px auto;color:#c6a4ff"><summary style="cursor:pointer">Enlarge display</summary>
+<canvas id="zoomLCD" width="240" height="240" style="width:min(90vw,360px);image-rendering:pixelated;margin-top:12px" aria-label="Enlarged FM-1 display"></canvas></details>
 <p class="turn">Turn your phone sideways for bigger controls.</p>
 <div class="device" id="device">
   <svg id="panel" viewBox="0 0 1000 640" role="application" aria-label="The FM-1: knobs, buttons, screen and keys"></svg>
@@ -171,9 +173,9 @@ body.stream .ctl.knob.sv-turn > circle:first-child { stroke: #ff9a3c; stroke-wid
 </section>
 
 <section class="help">
-<div><h2>RAVE-1 · 1.0.1</h2><p>Switch on → Acid Techno · 142 BPM. PLAY stops or restarts. On HOME turn SELECT for tempo, PRESETS for style and ALGORITHM for a variation. The four knobs shape energy, acid, melody and evolution.</p>
+<div><h2>RAVE-1 · 1.2.0</h2><p>Switch on → Acid Techno · 142 BPM. PLAY stops or restarts. On HOME turn SELECT for tempo, PRESETS for style and ALGORITHM for a variation. The four knobs shape energy, acid, melody and evolution.</p>
 <p>White keys 1–9 toggle layers. Hold 10 for a fill. 11–12 vary acid and bass. 13–16 trigger break, build, drop and next style. Hold black keys for effects.</p></div>
-<div><h2>Set control</h2><p>SEL + white 5 cycles JAM / LIVE / AUTO. SEL + 6 selects tempo ramp length. SEL + 7 undoes the last variation. SEL + 1–4 locks drums, bass, acid or melody. REC holds the groove. EDIT cues another track.</p></div>
+<div><h2>Settings · GLO</h2><p>Turn SELECT to browse and knob 1 to change a value. Use knob 2 to jump pages. Press EDIT for actions and HOME to exit. Open Device → Panel guide for help.</p><p>Hold SEL on HOME to see shortcuts. EDIT opens Track, SAVE opens Favorites and REC holds the groove.</p></div>
   <div>
     <h2>Mouse, touch and keyboard</h2>
     <ul>
@@ -188,6 +190,9 @@ body.stream .ctl.knob.sv-turn > circle:first-child { stroke: #ff9a3c; stroke-wid
 <script>
 "use strict";
 const NS = "http://www.w3.org/2000/svg";
+document.querySelector("#zoomLCD").parentElement.addEventListener("toggle", e => {
+  if (e.target.open) document.querySelector("#zoomLCD").getContext("2d").drawImage(document.querySelector("#screen"),0,0);
+});
 const BTN = { FX: 0, SEL: 1, ENV: 2, LFO: 3, EDIT: 4, GLO: 5, HOME: 6, SAVE: 7, ARP: 8, SEQ: 9, PLAY: 10, REC: 11, "OCT-": 12, "OCT+": 13 };
 const ENC = { SELECT: 0, ALGORITHM: 1, PRESETS: 2, KNOB1: 3, KNOB2: 4, KNOB3: 5, KNOB4: 6 };
 const WHITE_K = [0, 2, 4, 6, 7, 9, 11, 12, 14, 16, 18, 19, 21, 23, 24, 26];
@@ -281,9 +286,9 @@ function hit(c, cls) {
   c.hit = d;
 }
 // what each control does, on hover (the Buttons list below says the same)
-const TIP = { FX: "The effects menu, on / off", ENV: "Pad (again: env, LFO, chords); with SEL: the voice on screen by hand", LFO: "Drone (again: env, LFO)", EDIT: "On HOME, cue a new track", GLO: "Global", SEL: "Hold with white keys 1–4 to lock parts, 5 for mode, 6 for ramp length or 7 for undo", HOME: "Performance controls", SAVE: "Store the current piece on HOME or Global",
-  ARP: "Acid (again: env, line)", SEQ: "Drums (again: Links, Kit, Drum drift); hold: the sequencer; with SEL: links on / off", PLAY: "Play / stop", REC: "Freeze: the chord holds, the reverb rings on",
-  "OCT-": "An octave down: this page's voice, or the song; sequencer: the drum above", "OCT+": "An octave up: this page's voice, or the song; sequencer: the drum below", SELECT: "Target tempo on HOME", ALGORITHM: "Variation on HOME", PRESETS: "Style on HOME, piece on other pages",
+const TIP = { FX: "Effects", ENV: "Sounds", LFO: "Modulation", EDIT: "Track menu or confirm action", GLO: "Settings / next page", SEL: "Hold on HOME for quick actions", HOME: "Back to performance", SAVE: "Favorites",
+  ARP: "Melody and acid", SEQ: "Drums and bass · hold for step sequencer", PLAY: "Play / stop", REC: "Freeze: the chord holds, the reverb rings on",
+  "OCT-": "An octave down: this page's voice, or the song; sequencer: the drum above", "OCT+": "An octave up: this page's voice, or the song; sequencer: the drum below", SELECT: "Tempo on HOME / browse in menus", ALGORITHM: "Variation on HOME", PRESETS: "Style on HOME, piece on other pages",
   MASTER: "Volume" };
 for (const [n, c] of [...Object.entries(buttons), ...Object.entries(knobs)]) if (TIP[n]) c.g.setAttribute("aria-description", TIP[n]);
 for (const k of Object.values(knobs)) hit(k, "knob");
@@ -434,6 +439,8 @@ function drawScreen(fb) {
     d[i * 4 + 3] = 255;
   }
   ctx.putImageData(img, 0, 0);
+  const zoom = document.getElementById("zoomLCD");
+  if (zoom.parentElement.open) zoom.getContext("2d").putImageData(img, 0, 0);
 }
 function drawLights(b, k) {
   for (const x of Object.values(buttons)) x.g.classList.toggle("lit", !!(b & (1 << x.bit)));
@@ -661,7 +668,7 @@ async function switchOn() {
   go.textContent = "Starting...";
   try {
     const ac = new AudioContext({ sampleRate: 44100, latencyHint: "interactive" });
-    const [wasm] = await Promise.all([fetch("app.wasm?v=1.0.1").then((r) => { if (!r.ok) throw new Error(`amb.wasm: ${r.status}`); return r.arrayBuffer(); }),
+    const [wasm] = await Promise.all([fetch("app.wasm?v=1.2.0").then((r) => { if (!r.ok) throw new Error(`amb.wasm: ${r.status}`); return r.arrayBuffer(); }),
                                       ac.audioWorklet.addModule("worklet.js")]);
     node = new AudioWorkletNode(ac, "amb", { numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [2] });
     node.connect(ac.destination);

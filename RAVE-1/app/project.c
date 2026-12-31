@@ -8,6 +8,7 @@
  * stopped (project_flush, the UI's to call). */
 project_t proj;
 
+#include "preferences.h"
 #define BANK_MAGIC 0x32505948u               /* "HYP2" */
 #define BANK_FORMAT 1u
 typedef struct {
@@ -16,9 +17,11 @@ typedef struct {
     int16_t tune, midi, theme, rsv0;
     slot_t slot[NPIECES];
     uint8_t rsv[16];
+    preferences_t prefs;
 } bank_t;
 typedef char bank_fits[sizeof(bank_t) <= PLAT_STORE_MAX ? 1 : -1];
 static bank_t bank;
+#define PREF(k) (bank.prefs.v[(k)])
 static bank_t disk;                          /* the bank as it is in flash */
 static uint8_t pending, pending_glob;        /* the pieces; the player's three (theme, Tune, MIDI out) */
 
@@ -95,6 +98,7 @@ static void bank_load(void)
     const uint32_t HDR = 20u;
     int n, i, p, l;
     uint32_t npar, stride;
+    pending=pending_glob=0;
     memset(&bank, 0, sizeof bank);
     n = plat_store_load(OBJ_PROJ, raw, sizeof raw);
     npar = n >= (int)HDR ? rd16(raw + 8) : 0u;
@@ -133,6 +137,11 @@ static void bank_load(void)
         bank.tune = en_param_info(P_TUNE)->def;
         bank.midi = en_param_info(P_MIDI)->def;
         bank.theme = theme;
+    }
+    defaults(&bank.prefs);
+    if(n==(int)sizeof bank && rd32(raw)==BANK_MAGIC && rd32(raw+4)==BANK_FORMAT && npar==P_NPARAMS){
+        const preferences_t *p=(const preferences_t *)(raw+__builtin_offsetof(bank_t,prefs));
+        if(valid_settings(p))bank.prefs=*p;
     }
     bank.magic = BANK_MAGIC;
     bank.format = BANK_FORMAT;
@@ -248,6 +257,7 @@ int project_flush_globals(void)
     disk.tune = bank.tune;
     disk.midi = bank.midi;
     disk.theme = bank.theme;
+    disk.prefs = bank.prefs;
     if (plat_store_save(OBJ_PROJ, &disk, sizeof disk) != 0)
         return -1;
     pending_glob = 0;

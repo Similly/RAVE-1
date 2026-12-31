@@ -1,6 +1,6 @@
-# RAVE-1 · 1.0.1 für den M-VAVE FM-1
+# RAVE-1 · 1.2.0 für den M-VAVE FM-1
 
-Entwicklungsbuild 81308E0F · Paketkennung FM-1_91010001 · GPL-3.0-only
+Entwicklungsbuild 689F76A0 · Paketkennung FM-1_91010200 · GPL-3.0-only
 
 ## Sofort ausprobieren
 
@@ -10,11 +10,11 @@ RAVE-1.html in Chrome öffnen und einmal „Switch on“ drücken. Die Datei ent
 
 ## Die erste Session
 
-1. SELECT bestimmt das Zieltempo von 70 bis 190 BPM. Oben rechts steht das aktuelle Tempo, unten in der Mitte das Ziel. Die Rampe dauert zunächst 16 Takte und läuft in ganzen BPM. Externe MIDI-Clock hat Vorrang.
+1. SELECT bestimmt das Zieltempo von 70 bis 190 BPM. Das Display zeigt das aktuelle Tempo groß an. Die Rampe dauert zunächst 16 Takte und läuft in ganzen BPM. Externe MIDI-Clock hat Vorrang.
 2. ENERGY steuert Drums, Bass, Rumble und Drive. ACID regelt Pegel, Filter, Resonanz, Akzente und Dichte. MELODY öffnet Pad und Pluck. EVOLVE bestimmt Variation und Bewegung. Null hält die Entwicklung an.
-3. PRESETS wählt den nächsten Stil. ALGORITHM variiert Acid und Bass. EDIT erzeugt einen neuen Track im aktuellen Stil. Strukturelle Änderungen werden am Taktende vorbereitet. Die Mutes reagieren direkt.
+3. PRESETS wählt den nächsten Stil. ALGORITHM variiert Acid und Bass. EDIT → New track → EDIT erzeugt einen neuen Track im aktuellen Stil. Strukturelle Änderungen werden am Taktende vorbereitet. Die Mutes reagieren direkt.
 4. REC hält Arrangement, Akkordwechsel und automatische Mutationen an. Modulation und Effekte laufen weiter.
-5. SAVE auf HOME schreibt die Soundparameter und Drum-Patterns des aktuellen Slots. Die Flash-Schreibpause kann hörbar sein. Auf einer Instrumentenseite mit PRESETS zwischen den zehn Slots wechseln. Das ist kein vollständiger Mitschnitt des Generatorzustands. Beim Einschalten hat das Startprofil Vorrang.
+5. SAVE öffnet Favorites. Slot auswählen, Save here oder Load markieren und zweimal EDIT drücken. Die Flash-Schreibpause kann hörbar sein. Auf einer Instrumentenseite mit PRESETS zwischen den zehn Slots wechseln. Das ist kein vollständiger Mitschnitt des Generatorzustands. Beim Einschalten hat das Startprofil Vorrang.
 
 ### Weiße Tasten auf HOME
 
@@ -32,14 +32,19 @@ RAVE-1.html in Chrome öffnen und einmal „Switch on“ drücken. Die Datei ent
 
 Rumble ist Teil der Kick. Pad und Noise teilen eine Effektgruppe. Die schwarzen Tasten liefern von links nach rechts Repeat, Hochpass, Tiefpass, Echo, Gate, Reverse, Tape Stop, Crush, Fill, schnellen Repeat und langsameres Gate. FX öffnet die vollständige Effektbelegung.
 
-### SEL halten und weiße Taste drücken
+### Einstellungen
+
+GLO öffnet Playback. SELECT wählt eine Zeile, Regler 1 ändert den Wert und Regler 2 blättert. EDIT bestätigt Aktionen. HOME führt zurück. Warte vor dem Ausschalten, bis SAVING verschwindet. Device → Panel guide erklärt die Tasten.
+
+### Auf HOME SEL halten und weiße Taste drücken
 
 - 1 bis 4 schützen Drum-Pattern und Kit, Bassfigur, Acid-Figur oder Pad-Sound vor automatischem Austausch. Harmonie und übergreifende Mixbewegungen bleiben aktiv.
 - 5 wechselt JAM → LIVE → AUTO → JAM. Zweimal drücken für AUTO. JAM erzeugt fortlaufend Tracks im gewählten Stil. LIVE hält die Arrangement-Automatik an. AUTO fährt die neun Stile auf und ab und passt das Tempo an.
 - 6 wechselt die Rampenlänge zwischen 16, 32, 64, 0, 4 und 8 Takten. Null bedeutet direkt.
 - 7 nimmt die letzte Acid-/Bassvariation zurück. Das Undo umfasst einen Schritt innerhalb eines Tracks.
+- 8 wechselt zwischen MIX (4, 8 oder 16 Takte), BREAK (ein Takt Break, vier Takte Build, Drop in Takt sechs) und CUT (nächste Eins). PRESETS wartet 350 ms nach dem letzten Drehimpuls.
 
-ENV, LFO, ARP, SEQ und GLO führen zu Pad, Bass, Acid, Drums und globalen Einstellungen. Mehrfach drücken für Unterseiten. SEQ halten für den Step-Sequencer. Mit SELECT außerhalb von HOME durch die Seiten blättern. Einige geerbte Hilfetexte und Testfälle beziehen sich auf HYP-1. Für HOME gilt diese Anleitung.
+ENV, LFO, ARP, SEQ und GLO führen zu Sounds, Modulation, Melodie und Acid, Drums und Bass sowie Einstellungen. Mehrfach drücken für Unterseiten. SEQ halten für den Step-Sequencer. Mit SELECT außerhalb von HOME durch die Seiten blättern. Einige geerbte Hilfetexte und Testfälle beziehen sich auf HYP-1. Für HOME gilt diese Anleitung.
 
 ### Arrangement
 
@@ -63,8 +68,8 @@ app/build/host/rave_host tests/endless.amb app/build/endless
 ./build.sh --web
 python3 standalone.py
 node tests/host/emu_test.mjs app/build/emu/app.wasm
-./build.sh --release 1.0.1
+./build.sh --release 1.2.0
 shasum -a 256 -c SHA256SUMS
 ```
 
-Der letzte Befehl prüft die gelieferten Dateien. Die neu gebaute Firmware liegt in app/build/rave-1.0.1.fwsc. Der Hosttest prüft Start, Stop, Neustart, Tempo, Makro, Mutes, Stil- und Moduswechsel. Der dreistündige AUTO-Lauf erreichte Track 32. Die Tests messen keine CPU-Auslastung auf dem FM-1. Vor dem ersten Live-Einsatz alle Profile und insbesondere gleichzeitige Effekte auf Aussetzer prüfen.
+Der letzte Befehl prüft die gelieferten Dateien. Die neu gebaute Firmware liegt in app/build/rave-1.2.0.fwsc. Der Hosttest prüft Start, Stop, Neustart, Tempo, Makro, Mutes, Stil- und Moduswechsel. Der dreistündige AUTO-Lauf erreichte Track 32. Die Tests messen keine CPU-Auslastung auf dem FM-1. Vor dem ersten Live-Einsatz alle Profile und insbesondere gleichzeitige Effekte auf Aussetzer prüfen.

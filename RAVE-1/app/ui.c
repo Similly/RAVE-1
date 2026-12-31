@@ -129,8 +129,8 @@ typedef struct {
 } theme_t;
 static const theme_t THEMES[EN_NTHEME] = {
     /* Synth: charcoal, a cyberpunk purple, orange */
-    {RGB(22, 21, 27), RGB(40, 36, 50), RGB(62, 56, 76), RGB(142, 134, 162), RGB(238, 234, 246), RGB(255, 128, 32),
-     RGB(164, 76, 255), RGB(68, 40, 104), RGB(214, 128, 255), RGB(78, 50, 104), RGB(118, 70, 214), RGB(52, 36, 88),
+    {RGB(22, 21, 27), RGB(40, 36, 50), RGB(62, 56, 76), RGB(172, 168, 193), RGB(238, 234, 246), RGB(255, 128, 32),
+     RGB(184, 136, 255), RGB(68, 40, 104), RGB(214, 128, 255), RGB(78, 50, 104), RGB(118, 70, 214), RGB(52, 36, 88),
      RGB(206, 196, 226), RGB(66, 60, 82), RGB(255, 150, 64)},
     /* Acid: black, a 303's yellow-green, hot pink */
     {RGB(12, 13, 10), RGB(30, 34, 24), RGB(52, 60, 40), RGB(140, 152, 118), RGB(236, 242, 222), RGB(255, 60, 160),
@@ -336,7 +336,7 @@ static void turn(int role, int k, int32_t e)
     int j=macro_index(k);
     if(j>=0){
         rv.macro[j]=limit100(rv.macro[j]+accel(role,e,100));macros(j);
-        if(j==3)en_freeze(!rv.macro[j]);
+        if(j==3){en_freeze(!rv.macro[j]);PREF(S_EVOLVE)=rv.macro[j];project_globals();}
     }else knob_set(k, knob_get(k) + accel(role, e, hi - lo));
 }
 
@@ -450,6 +450,7 @@ static void pat_name(int i, char *t)            /* "PATTERN 3" */
     *t = 0;
 }
 
+static void remember(void);
 static void shift_key(int key)                  /* a key pressed with SEL held */
 {
     char t[16];
@@ -459,10 +460,14 @@ static void shift_key(int key)                  /* a key pressed with SEL held *
             static const char *const groups[]={"DRUMS","BASS","ACID","MELODY"};
             rv.locks^=1<<i;rave_locks=rv.locks;say(groups[i],rv.locks&(1<<i)?"LOCK":"FREE");return;
         }
-        if(key==WHITE_KEY[4]){rv.mode=(rv.mode+1)%3;say("MODE",modes[rv.mode]);return;}
+        if(key==WHITE_KEY[4]){rv.mode=(rv.mode+1)%3;if(!rv.mode)target(auto_tempo(rv.target));remember();say("MODE",modes[rv.mode]);return;}
         if(key==WHITE_KEY[5]){
             rv.ramp=rv.ramp==64?0:rv.ramp?rv.ramp*2:4;target(rv.target);
-            itoa_u(rv.ramp,t);say("RAMP BARS",t);return;
+            remember();itoa_u(rv.ramp,t);say("RAMP BARS",t);return;
+        }
+        if(key==WHITE_KEY[7]){
+            rv.transition=(rv.transition+1)%3;
+            remember();say("TRANSITION",transitions[rv.transition]);return;
         }
         if(key==WHITE_KEY[6]&&rv.undoWave>=0){
             param(P_AC_WAVE,rv.undoWave);param(P_AC_LEN,rv.undoLen);rv.gate=rave_gate=rv.undoGate;
@@ -580,6 +585,18 @@ static int group_of(int v)
 static void button(int b)
 {
     int g;
+    if(!ui.fx_menu){
+        static const uint8_t env[]={V_PAD,V_PADENV,V_NOISE,V_DRONE,V_DRENV};
+        static const uint8_t lfo[]={V_PADLFO,V_DRLFO};
+        static const uint8_t arp[]={V_ACID,V_ACENV,V_ACLINE,V_CHORDS};
+        static const uint8_t seq[]={V_DRUMS,V_DRONE,V_DRENV,V_KIT,V_DDRIFT,V_LINKS};
+        const uint8_t *list=b==B_ENV?env:b==B_LFO?lfo:b==B_ARP?arp:b==B_SEQ?seq:0;
+        if(list){
+            int n=b==B_ENV?sizeof env:b==B_LFO?sizeof lfo:b==B_ARP?sizeof arp:sizeof seq;
+            for(int j=0;j<n;j++)if(ui.view==list[j]){set_view(list[(j+1)%n]);return;}
+            set_view(list[0]);return;
+        }
+    }
     for (g = 0; g < NGROUP; g++)                 /* a page's button: its page, or the next in its group */
         if (GROUP[g].btn == b) {
             int v = ui.view;
@@ -595,7 +612,7 @@ static void button(int b)
         say("FX", ui.fx_menu ? "HOLD A KEY" : ui.fx_lock ? "LOCKED ONES STAY ON" : "OFF");
         break;
     case B_EDIT:
-        if(!ui.view){rv.next=rv.style+1;say("NEW TRACK","NEXT BAR");break;}
+        if(!ui.view){cue_track(rv.style,0);say("NEW TRACK",transitions[rv.transition]);break;}
         en_next();
         say("NEXT CHORD", en_playing ? "ON THE BAR" : 0);
         break;
@@ -841,6 +858,7 @@ static int runner_on(void);
 static void runner_input(uint32_t btn, uint32_t keys);
 static void runner_start(void);
 
+#include "menu.h"
 static void input(void)
 {
     uint32_t btn = plat_buttons(), keys = plat_keys(), ch, i;
@@ -849,6 +867,7 @@ static void input(void)
         runner_input(btn, keys);
         return;
     }
+    if(menu.open){menu_input(btn,keys);return;}
     ch = btn ^ ui.btn;
     ui.btn = btn;
     for (i = 0; i < NB; i++) {
@@ -858,7 +877,16 @@ static void input(void)
         if (btn & m) {
             ui.btn_used &= ~m;
             ui.down_t[i] = plat_ms();
-            if(i==B_SAVE&&!ui.view&&!ui.fx_menu){ui.btn_used|=m;ui.save_held=1;piece_store();continue;}
+            if(!(btn>>B_SEL&1u)&&!ui.fx_menu&&
+               (i==B_GLO||i==B_SAVE||i==B_EDIT)){
+                for(int j=0;j<NKEYS;j++)if(ui.key_voice[j]){
+                    en_note(ui.key_voice[j]-1,53+j,0);ui.key_voice[j]=0;
+                }
+                ui.btn_used|=m;ui.save_held=1;ui.keys=ui.shift_keys=keys;
+                set_view(V_TEMPO);
+                menu_open(i==B_GLO?PG_PLAY:i==B_SAVE?PG_FAV:PG_TRACK);
+                return;
+            }
             if (i == B_SAVE) {
                 ui.save_held = 0;
                 ui.save_global = 0;
@@ -940,7 +968,8 @@ static void input(void)
             if (!ui.factory_done)
                 piece_store();
         } else if (!(ui.btn_used & m) && i != B_PLAY) {
-            if (i == B_SEQ && ui.view == V_SEQ)
+            if(i==B_HOME){ui.fx_menu=0;set_view(V_TEMPO);}
+            else if (i == B_SEQ && ui.view == V_SEQ)
                 set_view(V_DRUMS);             /* SEQ tapped in the sequencer: back to Drums */
             else
                 button((int)i);
@@ -1008,7 +1037,7 @@ static void input(void)
                             if(j==14&&en_sec==EN_SEC_BREAK)cmd=EN_CMD_BUILD;
                             en_section(cmd);
                         }
-                        else if(j==15)rv.next=(rv.style+1)%9+1;
+                        else if(j==15)cue_track((rv.style+1)%9,0);
                     }
                 }else if (ui.view == V_SEQ) {          /* the sequencer: a white key is a step */
                     int s;
@@ -1065,9 +1094,12 @@ static void input(void)
     }
     if ((e = plat_enc(EN_PRESET)) != 0) {
         if(!ui.view && !(btn>>B_SEL&1u)){
-            int s=((rv.next?rv.next-1:rv.style)+(e>0?1:8))%9;
-            rv.next=s+1;say(styles[s].name,"NEXT BAR");
-            if(!en_playing)track_start(s,0);
+            int base=rv.phase?rv.dest:rv.style;
+            int s=((rv.next?rv.next-1:base)+e%9+9)%9;
+            if(!en_playing){rv.next=0;track_start(s,0);}
+            else if(s==base)rv.next=0;
+            else cue_track(s,1);
+            say(styles[s].name,!en_playing?"READY":s==base?"STAYS":transitions[rv.transition]);
         }else if ((btn >> B_SEL & 1u) && en_playing) {   /* shift: the piece on the next bar */
             int t = ((ui.piece_q ? ui.piece_q - 1 : proj.piece) + (e > 0 ? 1 : -1) + NPIECES) % NPIECES;
             char u[12] = "PIECE ";
@@ -1310,11 +1342,18 @@ static void draw_header(void)
         h = hash(hash(h, (uint32_t)ui.msg[0][0] << 8 | ui.msg[0][1]), ui.msg_until);
     if (en_playing)
         h = hash(h, (en_bars / 4u) & 1u);
+    h=hash(h,ui.view+rv.mode*64+rv.transition*256+ui.fx_menu*1024);
     if (h == ui.sig[0])
         return;
     ui.sig[0] = h;
     cv_begin(240, HDR_H, K_BG);
-    if (msg) {
+    if(!msg&&!ui.view&&!ui.fx_menu){
+        cv_text(10,4,&FONT_B,"RAVE-1",K_TEXT);
+        text_c(120,6,&FONT_XS,transitions[rv.transition],K_DIM);
+        cv_round(174,3,56,21,5,en_frozen?K_ACC:K_PAD);
+        text_c(202,4,&FONT_B,en_frozen?"HOLD":modes[rv.mode],K_BG);
+        if(project_pending())cv_rect(67,10,5,5,K_ACC);
+    }else if (msg) {
         int32_t x = cv_text(10, 6, &FONT_B, ui.msg[0], K_TEXT);
         cv_text(x + 8, 6, &FONT_B, ui.msg[1], K_ACC);
     } else {
@@ -1527,9 +1566,9 @@ static int help_lines(int b, const char *l[HELP_LINES])
 #define L(t) (l[n++] = (t))
     switch (b) {
     case B_HOME: L("TEMPO"); L("ENERGY ACID MELODY EVOLVE"); L("+ SELECT: TEMPO"); break;
-    case B_ENV: L("PAD; AGAIN: ENV, LFO,"); L("THEN THE CHORDS"); L("SEL + ENV ON A VOICE'S"); L("PAGE: PLAY IT BY HAND"); break;
-    case B_ARP: L("THE ACID; AGAIN: ITS"); L("ENVELOPE, THEN THE LINE"); L("SEL + ENV: BY HAND"); L("SEL + ALGO: ITS SOUND"); break;
-    case B_LFO: L("THE DRONE; AGAIN: ITS"); L("ENVELOPE, THEN ITS LFO"); L("SEL + ENV: BY HAND"); L("SEL + ALGO: ITS SOUND"); break;
+    case B_ENV: L("PAD, ENVELOPE, NOISE"); L("BASS AND ENVELOPE"); L("SEL + ENV ON A VOICE'S"); L("PAGE: PLAY IT BY HAND"); break;
+    case B_ARP: L("ACID, ENV, LINE"); L("THEN THE CHORDS"); L("SEL + ENV: BY HAND"); L("SEL + ALGO: ITS SOUND"); break;
+    case B_LFO: L("PAD MODULATION"); L("AGAIN: BASS MODULATION"); L("SEL + ENV: BY HAND"); L("SEL + ALGO: ITS SOUND"); break;
     case B_GLO: {                                /* and the audio's load, for testing on the device */
         static char cpu[24];
         uint32_t c = plat_cpu_pct(), x = plat_xruns(), j = 4;
@@ -1621,19 +1660,40 @@ static void draw_main(void)
     if(!ui.view&&!ui.help){
         char t[12];
         h=hash(hash(hash(h,rv.bar),rv.style+rv.mode*16+en_sec*64),rv.target+rv.next*256);
+        h=hash(h,rv.phase+rv.active*16+rv.transition*64+rv.dest*256);
+        h=hash(h,proj.par[P_TEMPO]+rv.length*256+rv.mix_bars*131072);
         if(ui.sig[1]==h)return;
         ui.sig[1]=h;
         cv_begin(240,MAIN_H,K_BG);
-        cv_text(10,6,&FONT_B,"RAVE-1",K_ACC);
-        cv_text(175,6,&FONT_B,en_frozen?"HOLD":modes[rv.mode],K_PAD);
-        text_c(120,30,&FONT_M,styles[rv.style].name,K_TEXT);
-        text_c(120,57,&FONT_B,!en_playing?"STOP":en_sec==1?"BREAK":en_sec==2?"BUILD":rv.next?"NEXT TRACK":rv.bar>=rv.length-16?"OUTRO":"GROOVE",K_ACC);
-        itoa_u(rv.bar+1,t);cv_text(12,93,&FONT_B,t,K_TEXT);
-        itoa_u(rv.length,t);cv_text(192,93,&FONT_B,t,K_DIM);
-        itoa_u(rv.target,t);text_c(120,93,&FONT_B,t,K_PAD);
-        cv_text(12,79,&FONT_XS,"BAR",K_DIM);text_c(120,79,&FONT_XS,"TARGET",K_DIM);
-        cv_text(192,79,&FONT_XS,"END",K_DIM);
-        cv_rect(12,120,216,5,K_LINE);cv_rect(12,120,216*(rv.bar+1)/rv.length,5,K_ACC);
+        itoa_u(proj.par[P_TEMPO],t);
+        cv_text(10,3,&FONT_L,t,K_TEXT);
+        cv_text(74,16,&FONT_B,"BPM",K_DIM);
+        if(rv.target!=proj.par[P_TEMPO]){
+            itoa_u(rv.target,t);
+            cv_text(144,14,&FONT_XS,"TO",K_DIM);
+            cv_text(166,8,&FONT_M,t,K_ACC);
+        }else{
+            int x=cv_text(146,15,&FONT_S,EN_NOTE_NAME[proj.par[P_ROOT]],K_PAD);
+            cv_text(x+4,16,&FONT_XS,mode_name(),K_DIM);
+        }
+        cv_text(10,43,&FONT_M,styles[rv.phase?rv.dest:rv.next?rv.next-1:rv.style].name,K_TEXT);
+        const char *state=!en_playing?"STOPPED":en_sec==1?"BREAK":en_sec==2?"BUILD":rv.next?"QUEUED":"GROOVE";
+        int x=cv_text(10,77,&FONT_B,rv.phase?transitions[rv.active]:state,K_ACC);
+        if(rv.phase){
+            itoa_u(rv.phase,t);x=cv_text(x+6,77,&FONT_B,t,K_ACC);
+            x=cv_text(x,77,&FONT_B,"/",K_DIM);
+            itoa_u(rv.active==RAVE_MIX?rv.mix_bars:6,t);cv_text(x,77,&FONT_B,t,K_ACC);
+        }
+        itoa_u(rv.length,t);
+        x=230-text_w(&FONT_B,t);
+        cv_text(x,77,&FONT_B,t,K_DIM);
+        cv_text(x-11,77,&FONT_S,"/",K_DIM);
+        itoa_u(rv.bar+1,t);
+        cv_text(x-15-text_w(&FONT_B,t),77,&FONT_B,t,K_TEXT);
+        cv_rect(10,101,220,5,K_LINE);
+        cv_rect(10,101,1+219*(rv.bar+1)/rv.length,5,K_PAD);
+        cv_text(10,118,&FONT_XS,"GLO  Settings",K_TEXT);
+        cv_text(138,118,&FONT_XS,"SEL  Quick keys",K_TEXT);
         cv_blit(0,MAIN_Y);return;
     }
     if (ui.help) {
@@ -1711,7 +1771,7 @@ static void draw_knobs(void)
         return;
     ui.sig[2] = h;
     cv_begin(240, KNB_H, K_BG);
-    {   /* the rule; at its right end, where you are: the page, then the dots */
+    if(ui.view||ui.fx_menu){   /* the rule; at its right end, where you are: the page, then the dots */
         char t[24];
         int k;
         int32_t xd = 237 - NDIAL * 5, xt;
@@ -1821,8 +1881,12 @@ static void leds(void)
 {
     uint32_t b = 0, k = 0, i, ap = pool_abs();
     int g = group_of(ui.view == V_SEQ ? V_DRUMS : ui.view);
-    if (g >= 0)
-        b |= 1u << GROUP[g].btn;
+    if (g >= 0){
+        int v=ui.view;
+        int button_id=v==V_PADLFO||v==V_DRLFO?B_LFO:v==V_CHORDS?B_ARP:
+            v==V_DRONE||v==V_DRENV?B_SEQ:GROUP[g].btn;
+        b |= 1u << button_id;
+    }
     if (en_playing)
         b |= 1u << B_PLAY;
     if (en_frozen)
@@ -1860,7 +1924,14 @@ static void leds(void)
             if (ap >> ((5u + i) % 12u) & 1u)
                 k |= 1u << i;
     }
-    plat_glow(1);
+    if(menu.open){
+        b=(1u<<B_GLO)|(1u<<B_HOME)|(1u<<B_EDIT)|(en_playing?1u<<B_PLAY:0);
+        k=0;
+    }else if(menu.quick){
+        k=0;
+        for(int j=0;j<8;j++)k|=1u<<WHITE_KEY[j];
+    }
+    plat_glow(PREF(S_GLOW));
     plat_leds(b, k);
 }
 
@@ -1997,6 +2068,7 @@ void ui_init(void)
         en_mute(0);
     memset(&rm, 0, sizeof rm);
     memset(&ui, 0, sizeof ui);
+    memset(&menu,0,sizeof menu);
     ui.touched = -1;
     ui.boot_t = plat_ms();
     ui.theme = (uint8_t)proj.par[P_THEME];
@@ -2006,11 +2078,12 @@ void ui_init(void)
         draw_splash();
     } else {
         lcd_fill(0, 0, 240, 240, K_BG);
-        if (!en_playing)
+        if (!en_playing && PREF(S_PLAY))
             en_play(1);                          /* it plays from the start */
     }
 }
 
+#include "menu_display.h"
 void ui_frame(void)
 {
     rave_tick();
@@ -2026,7 +2099,7 @@ void ui_frame(void)
         ui.btn_used = ui.btn;
         ui.shift_keys = ui.keys;
         lcd_fill(0, 0, 240, 240, K_BG);
-        if (!en_playing)
+        if (!en_playing && PREF(S_PLAY))
             en_play(1);
     }
     if (ui.theme != (uint8_t)proj.par[P_THEME]) {    /* a new theme: everything again */
@@ -2069,6 +2142,16 @@ void ui_frame(void)
         runner_leds();
         ui.frame++;
         return;
+    }
+    int quick=!menu.open&&!ui.view&&!ui.fx_menu&&((ui.btn>>B_SEL)&1u);
+    if(quick!=menu.quick){
+        menu.quick=quick;menu.drawn=0;
+        ui.sig[0]=ui.sig[1]=ui.sig[2]=0;
+        ui.msg_until=0;
+    }
+    if(menu.open||quick){
+        if(menu.open)draw_settings();else draw_quick();
+        leds();ui.frame++;return;
     }
     draw_header();
     draw_main();

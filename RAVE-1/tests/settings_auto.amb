@@ -1,0 +1,36 @@
+wait 500
+tap GLO
+turn K1 -1
+turn K2 1
+turn SELECT 1
+turn K1 -1
+turn K2 1
+turn K1 1
+turn SELECT 1
+turn K1 1
+turn K2 1
+turn SELECT 1
+turn K1 -12 30
+turn SELECT 2
+tap EDIT
+expect menu 11
+turn K2 1
+turn K1 -1
+expect styles 8
+shot styles.png
+tap HOME
+wait 3100
+reboot
+wait 500
+expect tempo 142
+expect style 3
+expect styles 8
+expect length 160
+expect rave_mode 0
+wait 268000
+expect mix_bars 4
+wait 11000
+expect track 2
+expect style 5
+expect tempo 143
+expect parsbad 0

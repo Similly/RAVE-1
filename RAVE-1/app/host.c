@@ -10,6 +10,14 @@ int app_expect(const char *what, int *got)
 {
     int g;
     if (!strcmp(what,"track"))g=rv.track;
+    else if (!strcmp(what,"menu"))g=menu.open?menu.page:-1;
+    else if (!strcmp(what,"ramp"))g=rv.ramp;
+    else if (!strcmp(what,"styles"))g=enabled_styles();
+    else if (!strcmp(what,"length"))g=rv.length;
+    else if (!strcmp(what,"mix_bars"))g=rv.mix_bars;
+    else if (!strcmp(what,"phase"))g=rv.phase;
+    else if (!strcmp(what,"transition"))g=rv.transition;
+    else if (!strcmp(what,"queued"))g=rv.next;
     else if (!strcmp(what,"noise_level"))g=proj.par[P_NOISE];
     else if (!strcmp(what,"style"))g=rv.style;
     else if (!strcmp(what,"rave_mode"))g=rv.mode;

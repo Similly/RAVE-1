@@ -1,0 +1,11 @@
+wait 500
+press SEL
+tapkey w4
+tapkey w4
+release SEL
+expect rave_mode 0
+wait 330000
+expect track 2
+expect style 4
+expect tempo 145
+expect parsbad 0

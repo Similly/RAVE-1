@@ -102,6 +102,11 @@ void en_param_text(int i, int v, char *buf);   /* the value as the screen shows 
 
 /* commands (main loop -> render) */
 void en_init(void);
+enum { RAVE_MIX, RAVE_BREAK, RAVE_CUT };
+void en_transition(int mode,int bars);
+void en_output(int master,int rumble,int duck,int limit);
+void en_bar_set(int param,int value);
+void en_swap(int gate,int rumble,int acid);
 void en_set(int param, int value);
 void en_pool(uint32_t pool);                   /* the scale, relative to the root (bit 0 always set) */
 void en_play(int on);                          /* play / stop (the tails ring on) */

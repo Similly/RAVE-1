@@ -6,7 +6,7 @@
 #include "plat.h"
 #include "amb.h"
 
-#define APP_NAME "HYP-1"
+#define APP_NAME "RAVE-1"
 #define APP_BLOCK 256u                   /* frames per audio block: 5.8 ms at 44.1 kHz */
 #ifdef PLAT_WEB
 #define APP_WEB                          /* the browser emulator's own exports (web.c): the seed, the stream view's colours */

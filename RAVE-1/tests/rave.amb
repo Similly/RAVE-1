@@ -24,7 +24,7 @@ expect mutes 1
 tapkey w0
 expect mutes 0
 tapkey w15
-wait 2500
+wait 9500
 expect style 4
 press SEL
 tapkey w4

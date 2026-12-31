@@ -17,7 +17,7 @@ tap HOME
 tapkey w8
 expect mutes 256
 tapkey w15
-wait 2300
+wait 18500
 expect track 3
 expect noise_level 6
 expect mutes 256

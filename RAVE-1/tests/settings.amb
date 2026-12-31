@@ -1,0 +1,79 @@
+wait 500
+expect playing 1
+expect rave_mode 1
+shot home.png
+press SEL
+wait 100
+shot quick.png
+release SEL
+tap GLO
+expect menu 0
+shot settings.png
+turn K1 -1
+expect rave_mode 0
+shot mode.png
+turn SELECT 1
+turn K1 -1
+expect playing 1
+turn SELECT 2
+turn K1 -4
+tap GLO
+expect menu 1
+turn K1 2
+expect transition 2
+turn SELECT 1
+turn K1 1
+turn SELECT 1
+turn K1 -1
+expect ramp 8
+tap HOME
+wait 3200
+expect store_writes 1
+reboot
+wait 500
+expect playing 0
+expect rave_mode 0
+expect tempo 138
+expect transition 2
+expect ramp 8
+tap PLAY
+wait 500
+expect playing 1
+tap SAVE
+expect menu 14
+turn K1 2
+turn SELECT 2
+tap EDIT
+expect saved 0
+shot confirm.png
+tap EDIT
+wait 500
+expect saved 4
+tap EDIT
+expect menu 15
+shot track.png
+tap HOME
+tap GLO
+turn K2 7
+turn SELECT 3
+tap EDIT
+shot reset.png
+tap HOME
+tap HOME
+expect rave_mode 0
+tap GLO
+turn K2 7
+turn SELECT 3
+tap EDIT
+tap EDIT
+expect rave_mode 1
+tap HOME
+wait 3300
+reboot
+wait 500
+expect playing 1
+expect rave_mode 1
+expect tempo 142
+expect saved 4
+expect transition 0
+expect parsbad 0

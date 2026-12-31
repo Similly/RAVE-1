@@ -4,9 +4,17 @@ Generative acid, trance and techno firmware for the M-VAVE FM-1. Power on at 142
 
 [Website](https://similly.github.io/RAVE-1/) · [Emulator](https://similly.github.io/RAVE-1/emu/) · [Manual](https://similly.github.io/RAVE-1/manual/) · [Installer](https://similly.github.io/RAVE-1/install/)
 
-**Experimental hardware build 1.0.1.** The original 1.0.0 host simulator ran for three hours and reached track 32. The firmware has not been tested on physical hardware. Back up your work before installing. Turn MASTER down before power-on. Playback starts immediately.
+**Experimental hardware build 1.2.0.** The original 1.0.0 host simulator ran for three hours and reached track 32. The firmware has not been tested on physical hardware. Back up your work before installing. Turn MASTER down before power-on. Playback starts immediately.
 
 ![RAVE-1 display](RAVE-1/screen.png)
+
+## 1.2.0
+
+Press GLO to open Playback. Turn SELECT to browse, knob 1 to change settings and knob 2 to jump pages. EDIT confirms actions. HOME exits. Hold SEL on HOME for the shortcut guide. JAM is the factory default.
+
+## 1.1.0
+
+Hold SEL and tap white key 8 on HOME for MIX, BREAK or CUT. Turn PRESETS to browse styles. Automatic changes use the same transitions. To enable AUTO from startup, hold SEL and tap white key 5 twice.
 
 ## 1.0.1
 
@@ -24,12 +32,13 @@ app/build/host/rave_host tests/rave.amb app/build/check
 ./build.sh --web
 node tests/host/emu_test.mjs app/build/emu/app.wasm
 node tests/host/noise_transition.mjs app/build/emu/app.wasm
+app/build/host/rave_host tests/presets.amb app/build/check
 app/build/host/rave_host tests/transition.amb app/build/check
 python3 pages.py
 python3 -m http.server 8249 --bind 127.0.0.1 --directory ../docs
 ```
 
-The site generator uses the existing versioned package and checks its SHA-256 digest. For a hardware rebuild, set JIELI_TOOLCHAIN and AC79_SDK and run `./build.sh --release 1.0.1` inside RAVE-1. Review the new binary and update the package and digest before regenerating the site. GitHub Pages serves the committed docs directory on main.
+The site generator uses the existing versioned package and checks its SHA-256 digest. For a hardware rebuild, set JIELI_TOOLCHAIN and AC79_SDK and run `./build.sh --release 1.2.0` inside RAVE-1. Review the new binary and update the package and digest before regenerating the site. GitHub Pages serves the committed docs directory on main.
 
 ## Credits
 
