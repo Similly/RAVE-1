@@ -1,6 +1,6 @@
-# RAVE-1 · 1.0.0 für den M-VAVE FM-1
+# RAVE-1 · 1.0.1 für den M-VAVE FM-1
 
-Entwicklungsbuild 159EFE79 · Paketkennung FM-1_91010000 · GPL-3.0-only
+Entwicklungsbuild 81308E0F · Paketkennung FM-1_91010001 · GPL-3.0-only
 
 ## Sofort ausprobieren
 
@@ -63,8 +63,8 @@ app/build/host/rave_host tests/endless.amb app/build/endless
 ./build.sh --web
 python3 standalone.py
 node tests/host/emu_test.mjs app/build/emu/app.wasm
-./build.sh --release 1.0.0
+./build.sh --release 1.0.1
 shasum -a 256 -c SHA256SUMS
 ```
 
-Der letzte Befehl prüft die gelieferten Dateien. Die neu gebaute Firmware liegt in app/build/rave-1.0.0.fwsc. Der Hosttest prüft Start, Stop, Neustart, Tempo, Makro, Mutes, Stil- und Moduswechsel. Der dreistündige AUTO-Lauf erreichte Track 32. Die Tests messen keine CPU-Auslastung auf dem FM-1. Vor dem ersten Live-Einsatz alle Profile und insbesondere gleichzeitige Effekte auf Aussetzer prüfen.
+Der letzte Befehl prüft die gelieferten Dateien. Die neu gebaute Firmware liegt in app/build/rave-1.0.1.fwsc. Der Hosttest prüft Start, Stop, Neustart, Tempo, Makro, Mutes, Stil- und Moduswechsel. Der dreistündige AUTO-Lauf erreichte Track 32. Die Tests messen keine CPU-Auslastung auf dem FM-1. Vor dem ersten Live-Einsatz alle Profile und insbesondere gleichzeitige Effekte auf Aussetzer prüfen.

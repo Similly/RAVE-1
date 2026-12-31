@@ -1,0 +1,26 @@
+# Seed 0, 192 bars at 142 BPM. The last four bars start near 317.6 s.
+wait 315000
+expect track 1
+expect noise_level 9
+wait 5000
+expect noise_level 9
+wait 6000
+expect track 2
+expect noise_level 9
+# Noise page after Chords. Preserve the player's setting through mute and next style.
+tap ENV
+turn SELECT 4 100
+expect view 5
+turn K1 -3 100
+expect noise_level 6
+tap HOME
+tapkey w8
+expect mutes 256
+tapkey w15
+wait 2300
+expect track 3
+expect noise_level 6
+expect mutes 256
+tapkey w8
+expect mutes 0
+expect noise_level 6

@@ -79,7 +79,7 @@ static void track_start(int style,int first){
     if(!(rv.locks&2)){param(P_DR_INST,s->bass);rv.gate=rave_gate=s->gate;}
     if(!(rv.locks&4)){if(!first)rave_motif=1;param(P_AC_WAVE,s->wave);param(P_AC_LEN,16);param(P_AC_SLIDE,25+dice()%45);}
     if(!(rv.locks&8))param(P_PADTONE,s->pad);
-    param(P_NOISE,(rave_mute&256)?0:9);param(P_ECHO,24);param(P_LINKS,0);macros(-1);
+    param(P_ECHO,24);param(P_LINKS,0);macros(-1);
     en_section(EN_CMD_DROP);
 }
 static void rave_init(uint32_t seed){
@@ -88,6 +88,8 @@ static void rave_init(uint32_t seed){
     rave_mute=rave_locks=rave_motif=0;rv.last=0;
     param(P_ROOT,5);param(P_MODE,MODE_AEOLIAN);
     proj.pool=EN_MODE_POOL[MODE_AEOLIAN];en_pool(proj.pool);
+    /* Set the noise floor once. The squared gain curve makes even small outro boosts conspicuous. */
+    param(P_NOISE,9);
     track_start(3,1);rv.remaining=0;param(P_TEMPO,142);
 }
 static void variation(int what){
@@ -139,5 +141,4 @@ static void rave_tick(void){
     if(b==76||b==rv.length-32) param(P_DRIVE,25+rv.macro[0]/2);
     if(b==rv.length-16){if(!(rv.locks&8))param(P_PAD,rv.macro[2]/4);param(P_ECHO,45);}
     if(b==rv.length-8){if(!(rv.locks&4))param(P_ACID,rv.macro[1]/4);if(!(rv.locks&2))param(P_BASS,22);}
-    if(b==rv.length-4)param(P_NOISE,(rave_mute&256)?0:30);
 }

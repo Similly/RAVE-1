@@ -10,6 +10,7 @@ int app_expect(const char *what, int *got)
 {
     int g;
     if (!strcmp(what,"track"))g=rv.track;
+    else if (!strcmp(what,"noise_level"))g=proj.par[P_NOISE];
     else if (!strcmp(what,"style"))g=rv.style;
     else if (!strcmp(what,"rave_mode"))g=rv.mode;
     else if (!strcmp(what,"energy"))g=rv.macro[0];

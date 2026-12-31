@@ -2934,7 +2934,7 @@ static float nzl[BLK], nzr[BLK];
 static void render_noise(uint32_t n)            /* into its own buffer: the pump ducks it on its own */
 {
     uint32_t j;
-    const float g = noise_vol * 1.1f, k = nz_lp_k;
+    const float g = (rave_mute & 256) ? 0.0f : noise_vol * 1.1f, k = nz_lp_k;
     float lvl = 0.0f;
     if (g <= 0.0f || !en_playing) {
         for (j = 0; j < n; j++)

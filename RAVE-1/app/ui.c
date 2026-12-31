@@ -1002,7 +1002,6 @@ static void input(void)
                     for(int j=0;j<16;j++)if(i==WHITE_KEY[j]){
                         if(j<9){
                             rave_mute^=1<<j;
-                            if(j==8)param(P_NOISE,rave_mute&256?0:12);
                         }else if(j==10||j==11)rv.variant=j-9;
                         else if(j>=12&&j<=14){
                             int cmd=j-12;

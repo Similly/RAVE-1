@@ -171,7 +171,7 @@ body.stream .ctl.knob.sv-turn > circle:first-child { stroke: #ff9a3c; stroke-wid
 </section>
 
 <section class="help">
-<div><h2>RAVE-1 · 1.0</h2><p>Switch on → Acid Techno · 142 BPM. PLAY stops or restarts. On HOME turn SELECT for tempo, PRESETS for style and ALGORITHM for a variation. The four knobs shape energy, acid, melody and evolution.</p>
+<div><h2>RAVE-1 · 1.0.1</h2><p>Switch on → Acid Techno · 142 BPM. PLAY stops or restarts. On HOME turn SELECT for tempo, PRESETS for style and ALGORITHM for a variation. The four knobs shape energy, acid, melody and evolution.</p>
 <p>White keys 1–9 toggle layers. Hold 10 for a fill. 11–12 vary acid and bass. 13–16 trigger break, build, drop and next style. Hold black keys for effects.</p></div>
 <div><h2>Set control</h2><p>SEL + white 5 cycles JAM / LIVE / AUTO. SEL + 6 selects tempo ramp length. SEL + 7 undoes the last variation. SEL + 1–4 locks drums, bass, acid or melody. REC holds the groove. EDIT cues another track.</p></div>
   <div>
@@ -661,7 +661,7 @@ async function switchOn() {
   go.textContent = "Starting...";
   try {
     const ac = new AudioContext({ sampleRate: 44100, latencyHint: "interactive" });
-    const [wasm] = await Promise.all([fetch("app.wasm").then((r) => { if (!r.ok) throw new Error(`amb.wasm: ${r.status}`); return r.arrayBuffer(); }),
+    const [wasm] = await Promise.all([fetch("app.wasm?v=1.0.1").then((r) => { if (!r.ok) throw new Error(`amb.wasm: ${r.status}`); return r.arrayBuffer(); }),
                                       ac.audioWorklet.addModule("worklet.js")]);
     node = new AudioWorkletNode(ac, "amb", { numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [2] });
     node.connect(ac.destination);
