@@ -1,0 +1,30 @@
+wait 500
+press SEL
+tapkey w7
+tapkey w7
+release SEL
+expect transition 2
+tapkey w15
+wait 2100
+tapkey w15
+wait 2100
+expect root 5
+tapkey w15
+wait 2100
+tapkey w15
+wait 2100
+tapkey w15
+wait 2100
+expect track 6
+expect root 10
+press SEL
+tapkey w4
+release SEL
+expect movement 0
+tapkey w15
+wait 2100
+expect root 10
+press SEL
+tapkey w4
+release SEL
+expect movement 2

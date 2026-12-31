@@ -10,6 +10,8 @@ int app_expect(const char *what, int *got)
 {
     int g;
     if (!strcmp(what,"track"))g=rv.track;
+    else if (!strcmp(what,"root"))g=proj.par[P_ROOT];
+    else if (!strcmp(what,"movement"))g=PREF(S_KEY_AUTO+rv.mode);
     else if (!strcmp(what,"menu"))g=menu.open?menu.page:-1;
     else if (!strcmp(what,"ramp"))g=rv.ramp;
     else if (!strcmp(what,"styles"))g=enabled_styles();

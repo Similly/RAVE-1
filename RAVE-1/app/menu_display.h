@@ -17,11 +17,15 @@ static const char *entry_value(int k,char *buf){
     case S_BREAKS:return breaks[v];
     case S_CURVE:return curves[v];
     case S_LIMIT:return limits[v];
-    case S_ROOT:return EN_NOTE_NAME[v];
+    case S_KEY_AUTO:case S_KEY_JAM:case S_KEY_LIVE:{
+        static const char *const names[]={"Fixed","Subtle","Harmonic","Adventurous"};
+        return names[v];
+    }
+    case S_ROOT:return EN_NOTE_NAME[proj.par[P_ROOT]];
     case S_SCALE:return EN_MODE_NAME[v];
     case M_THEME:case M_MIDI:case M_TUNE:
         en_param_text(menu_par(k),proj.par[menu_par(k)],buf);return buf;
-    case M_VERSION:return "1.2.0";
+    case M_VERSION:return "1.3.0";
     case M_MAP:case M_HAND:case M_REMOTE:return "";
     case M_SLOT:return piece_name(menu.slot);
     case M_ALLOWED:v=enabled_styles();break;
@@ -38,6 +42,10 @@ static const char *entry_hint(const Entry *e){
     static const char *const notices[]={"","Keep at least one style on.","Defaults restored.","This slot is empty.","Wait for the transition.","No variation to undo."};
     if(menu.notice)return notices[menu.notice];
     if(menu.confirm)return e->key==M_RESET?"Reset preferences only?":e->key==M_LOAD?"Load over current sounds?":"Save to this slot?";
+    if(e->key>=S_KEY_AUTO&&e->key<=S_KEY_LIVE){
+        static const char *const help[]={"Keep the current key.","Move every 3 to 5 tracks.","Move a fifth each track.","Wider jumps on BREAK drops."};
+        return help[PREF(e->key)];
+    }
     if(e->key==S_MODE)return mode_help[rv.mode];
     if(e->key==S_TRANS)return trans_help[rv.transition];
     if(e->key>=S_ALLOW&&e->key<S_MASTER)return "Use this style in AUTO.";
@@ -52,7 +60,7 @@ static void draw_settings(void){
     int k=entry->key;
     int action=k>=S_COUNT&&k!=M_THEME&&k!=M_MIDI&&k!=M_TUNE&&k!=M_SLOT&&!(k>=M_LOCK&&k<M_LOCK+4);
     int info=k==M_VERSION||k==M_MAP||k==M_HAND||k==M_REMOTE;
-    uint32_t sig=1u+ui.theme+en_playing*16u+project_pending()*32u;
+    uint32_t sig=1u+ui.theme+en_playing*16u+project_pending()*32u+256u*proj.par[P_ROOT];
     if(menu.drawn==sig)return;
     menu.drawn=sig;
     cv_begin(240,120,K_BG);

@@ -21,7 +21,7 @@ typedef struct {
     int undoAcid,next,variant,undoWave,undoGate,undoLen,gate,manual,dir,locks;
     int transition,active,phase,dest,mix_bars;
     uint32_t last,seed,turned;
-    int browsing,staging;
+    int browsing,staging,key_age,key_policy,key_span;
 } Rave;
 static Rave rv;
 static const char *const transitions[]={"MIX","BREAK","CUT"};
@@ -91,10 +91,28 @@ static void target(int bpm){
     rv.origin=proj.par[P_TEMPO];rv.remaining=rv.ramp*16;
     if(!rv.remaining||!en_playing){param(P_TEMPO,rv.target);rv.remaining=0;}
 }
+/* Adjacent positions on the circle of fifths keep the same scale type.
+ * Keep movement independent of the pattern generator's random stream. */
+static void move_key(void){
+    int policy=PREF(S_KEY_AUTO+rv.mode);
+    if(rv.key_policy!=policy){rv.key_age=0;rv.key_policy=policy;}
+    if(!policy)return;
+    unsigned roll=rv.seed>>8;
+    if(policy==1){
+        if(!rv.key_age)rv.key_span=3+roll%3;
+        if(++rv.key_age<rv.key_span)return;
+        rv.key_age=0;
+    }
+    int step=(roll&8)?7:5;
+    if(policy==3 && rv.staging && rv.active==RAVE_BREAK)
+        step=(roll&8)?3:9;
+    param(P_ROOT,(proj.par[P_ROOT]+step)%12);
+}
 static void track_start(int style,int first){
     const RaveStyle *s=&styles[style];
     rv.undoWave=-1;rv.style=style;rv.track++;rv.bar=0;
     rv.staging=!first&&en_playing;
+    if(!first)move_key();
     rv.form=dice()%3;rv.length=160+32*(int)(dice()%4);
     if(PREF(S_LENGTH))rv.length=128+32*PREF(S_LENGTH);
     if(PREF(S_BREAKS))rv.form=PREF(S_BREAKS)-1;

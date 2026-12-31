@@ -7,7 +7,7 @@ enum { M_THEME=S_COUNT,M_MIDI,M_TUNE,M_VERSION,M_RESET,M_ALLOWED,M_SLOT,M_LOAD,M
 typedef struct { int key; const char *label,*hint; } Entry;
 typedef struct { const char *name; Entry row[4]; } Page;
 enum { PG_PLAY,PG_MIX,PG_GEN,PG_AUTO,PG_AUDIO,PG_SOUND,PG_SYSTEM,PG_ABOUT,
-       PG_LOCK,PG_TOOLS,PG_KEYS,PG_STYLES,PG_STYLES2,PG_STYLES3,PG_FAV,PG_TRACK,PG_MAP,PG_PADS,PG_PADS2,PG_PADS3,PG_PADS4,PG_SHORT,PG_COUNT };
+       PG_LOCK,PG_TOOLS,PG_KEYS,PG_STYLES,PG_STYLES2,PG_STYLES3,PG_FAV,PG_TRACK,PG_MAP,PG_PADS,PG_PADS2,PG_PADS3,PG_PADS4,PG_SHORT,PG_MOVEMENT,PG_COUNT };
 static const Page pages[PG_COUNT]={
  {"Playback",{{S_MODE,"Mode",""},{S_PLAY,"Autoplay","Start playing on power-up."},
     {S_STYLE,"Start style","Style loaded on power-up."},{S_TEMPO,"Start BPM","Tempo loaded on power-up."}}},
@@ -21,7 +21,9 @@ static const Page pages[PG_COUNT]={
     {S_RUMBLE,"Rumble","50 follows the kick profile."},{S_DUCK,"Sidechain","How far the kick ducks the mix."}}},
  {"Sound",{{S_LIMIT,"Limiter","Soft ceiling for the stereo mix."},{S_ROOT,"Root","Transpose the tonal center."},
     {S_SCALE,"Scale","Note pool for generated parts."},{M_SPACE,"Echo / reverb","Edit space and echo controls."}}},
- {"System",{{M_THEME,"Theme","Choose display colors."},{S_GLOW,"Key glow","Light the inactive panel keys."},
+ [PG_MOVEMENT]={"Key movement",{{S_KEY_JAM,"JAM",""},{S_KEY_AUTO,"AUTO",""},
+    {S_KEY_LIVE,"LIVE",""},{S_ROOT,"Root","Set the current and startup root."}}},
+ [PG_SYSTEM]={"System",{{M_THEME,"Theme","Choose display colors."},{S_GLOW,"Key glow","Light the inactive panel keys."},
     {M_MIDI,"MIDI out","Send generated notes over MIDI."},{M_TUNE,"Tune","Fine tune the pitch in cents."}}},
  {"Device",{{M_VERSION,"Firmware","RAVE-1 for the M-VAVE FM-1."},{M_HELP,"Panel guide","Find sounds, effects and controls."},
     {M_FAV,"Favorites","Save or load sound settings."},{M_RESET,"Reset settings","Keep favorites. Restore defaults."}}},
@@ -86,7 +88,8 @@ static void menu_apply(int k){
     if(k==S_EVOLVE){
         rv.macro[3]=PREF(k);macros(3);en_freeze(!rv.macro[3]);
     }
-    if(k==S_ROOT)param(P_ROOT,PREF(k));
+    if(k==S_ROOT){param(P_ROOT,PREF(k));rv.key_age=0;}
+    if(k==S_KEY_AUTO+rv.mode)rv.key_age=0;
     if(k==S_SCALE)set_mode(PREF(k));
     if(k==S_LOW||k==S_HIGH||k==S_MODE){
         if(!rv.mode)target(auto_tempo(rv.target));
@@ -99,14 +102,14 @@ static void menu_change(int delta){
     menu.confirm=menu.notice=0;menu.drawn=0;
     if(k<S_COUNT){
         const range_t *r=&ranges[k];
-        v=PREF(k)+delta;
+        v=(k==S_ROOT?proj.par[P_ROOT]:PREF(k))+delta;
         v=v<r->min?r->min:v>r->max?r->max:v;
         if(k>=S_ALLOW&&k<S_MASTER&&!v&&PREF(k)&&enabled_styles()==1){
             menu.notice=1;return;
         }
         if(k==S_LOW&&v>PREF(S_HIGH))v=PREF(S_HIGH);
         if(k==S_HIGH&&v<PREF(S_LOW))v=PREF(S_LOW);
-        if(PREF(k)==v)return;
+        if(PREF(k)==v && k!=S_ROOT)return;
         PREF(k)=v;menu_apply(k);
     }else if(k>=M_LOCK&&k<M_LOCK+4){
         int bit=1<<(k-M_LOCK);
@@ -176,14 +179,14 @@ static void menu_action(void){
     else menu_change(1);
 }
 /* Keep the settings loop short. Subpages form their own local lists. */
-static const uint8_t main_pages[]={PG_PLAY,PG_MIX,PG_GEN,PG_AUTO,PG_AUDIO,PG_SOUND,PG_SYSTEM,PG_ABOUT};
+static const uint8_t main_pages[]={PG_PLAY,PG_MIX,PG_GEN,PG_AUTO,PG_AUDIO,PG_SOUND,PG_MOVEMENT,PG_SYSTEM,PG_ABOUT};
 static const uint8_t style_pages[]={PG_STYLES,PG_STYLES2,PG_STYLES3};
 static const uint8_t guide_pages[]={PG_KEYS,PG_MAP,PG_PADS,PG_PADS2,PG_PADS3,PG_PADS4,PG_SHORT};
 static const uint8_t lock_pages[]={PG_LOCK,PG_TOOLS};
 static const uint8_t one_page[]={PG_FAV,PG_TRACK};
 static const uint8_t *menu_group(int *count,int *index){
     const uint8_t *list=main_pages;int n=sizeof main_pages;
-    if(menu.page==PG_KEYS||menu.page>=PG_MAP){list=guide_pages;n=sizeof guide_pages;}
+    if(menu.page==PG_KEYS||(menu.page>=PG_MAP&&menu.page<=PG_SHORT)){list=guide_pages;n=sizeof guide_pages;}
     if(menu.page>=PG_STYLES&&menu.page<=PG_STYLES3){list=style_pages;n=sizeof style_pages;}
     if(menu.page==PG_LOCK||menu.page==PG_TOOLS){list=lock_pages;n=sizeof lock_pages;}
     if(menu.page==PG_FAV||menu.page==PG_TRACK){list=one_page+(menu.page==PG_TRACK);n=1;}

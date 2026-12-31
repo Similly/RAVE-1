@@ -47,10 +47,22 @@ Turn SELECT to move between rows. Knob 1 changes the highlighted value. Knob 2 j
 - **Auto set** sets the tempo range, energy curve and styles included in AUTO.
 - **Audio** adjusts output trim, drive, rumble and sidechain depth.
 - **Sound** offers limiter, root, scale and echo or reverb controls.
+- **Key movement** sets a separate policy for JAM, AUTO and LIVE.
 - **System** adjusts theme, key lighting, MIDI output and tuning.
 - **Device** shows the firmware version, panel guide, favorites and settings reset. Press EDIT twice to reset preferences while keeping favorites.
 
 Settings save automatically after about two seconds of inactivity. Wait for SAVING to clear before switching off. Hold SEL on HOME for a live map of the first eight white keys. In the browser, choose Enlarge display above the panel for a larger view.
+
+## Key movement
+
+Press GLO and turn knob 2 six clicks to reach Key movement. Select JAM, AUTO or LIVE with SELECT. Turn knob 1 to choose how that mode changes the root.
+
+- **Fixed** (LIVE default) holds the current root.
+- **Subtle** (JAM default) moves one step around the circle of fifths after 3–5 tracks.
+- **Harmonic** (AUTO default) moves one step in either direction at every track change. For example, F minor can move to C minor or B-flat minor.
+- **Adventurous** uses Harmonic for MIX and CUT. At a BREAK transition the new track drops a minor third above or below the old root.
+
+The scale stays the same. In MIX the key changes at the midpoint. CUT switches on the next downbeat. Variations and breaks within a track keep the key. Root shows the current note. Adjust it to set both the current and startup root. Automatic changes leave the startup root intact.
 
 ## Playback modes
 

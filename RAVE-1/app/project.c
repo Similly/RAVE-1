@@ -139,9 +139,12 @@ static void bank_load(void)
         bank.theme = theme;
     }
     defaults(&bank.prefs);
-    if(n==(int)sizeof bank && rd32(raw)==BANK_MAGIC && rd32(raw+4)==BANK_FORMAT && npar==P_NPARAMS){
-        const preferences_t *p=(const preferences_t *)(raw+__builtin_offsetof(bank_t,prefs));
-        if(valid_settings(p))bank.prefs=*p;
+    int off=__builtin_offsetof(bank_t,prefs);
+    if(n>=off+1+S_KEY_AUTO && rd32(raw)==BANK_MAGIC && rd32(raw+4)==BANK_FORMAT && npar==P_NPARAMS){
+        preferences_t p=bank.prefs;
+        if(raw[off]==1)memcpy(p.v,raw+off+1,S_KEY_AUTO); /* v1.2 */
+        else if(n>=off+(int)sizeof p)memcpy(&p,raw+off,sizeof p);
+        if(valid_settings(&p))bank.prefs=p;
     }
     bank.magic = BANK_MAGIC;
     bank.format = BANK_FORMAT;

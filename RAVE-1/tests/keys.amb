@@ -1,0 +1,40 @@
+wait 500
+expect root 5
+expect movement 1
+tap GLO
+turn K2 6
+shot movement.png
+turn K1 1
+expect movement 2
+tap HOME
+wait 3100
+reboot
+wait 500
+expect movement 2
+tapkey w15
+wait 4000
+expect root 5
+wait 6000
+expect root 10
+wait 8000
+tap GLO
+turn K2 6
+turn K1 1
+expect movement 3
+tap HOME
+press SEL
+tapkey w7
+release SEL
+tapkey w15
+wait 4500
+expect root 10
+wait 8000
+expect root 1
+wait 3000
+press SEL
+tapkey w7
+release SEL
+tapkey w15
+wait 2400
+expect root 6
+expect parsbad 0

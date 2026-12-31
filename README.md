@@ -4,9 +4,13 @@ Generative acid, trance and techno firmware for the M-VAVE FM-1. Power on at 142
 
 [Website](https://similly.github.io/RAVE-1/) · [Emulator](https://similly.github.io/RAVE-1/emu/) · [Manual](https://similly.github.io/RAVE-1/manual/) · [Installer](https://similly.github.io/RAVE-1/install/)
 
-**Experimental hardware build 1.2.0.** The original 1.0.0 host simulator ran for three hours and reached track 32. The firmware has not been tested on physical hardware. Back up your work before installing. Turn MASTER down before power-on. Playback starts immediately.
+**Experimental hardware build 1.3.0.** The original 1.0.0 host simulator ran for three hours and reached track 32. The firmware has not been tested on physical hardware. Back up your work before installing. Turn MASTER down before power-on. Playback starts immediately.
 
 ![RAVE-1 display](RAVE-1/screen.png)
+
+## 1.3.0
+
+Open GLO → Key movement. JAM moves every 3–5 tracks, AUTO moves by a fifth at each track change and LIVE keeps the current key. Select Adventurous for minor-third jumps on BREAK transitions. The scale stays the same.
 
 ## 1.2.0
 
@@ -38,7 +42,7 @@ python3 pages.py
 python3 -m http.server 8249 --bind 127.0.0.1 --directory ../docs
 ```
 
-The site generator uses the existing versioned package and checks its SHA-256 digest. For a hardware rebuild, set JIELI_TOOLCHAIN and AC79_SDK and run `./build.sh --release 1.2.0` inside RAVE-1. Review the new binary and update the package and digest before regenerating the site. GitHub Pages serves the committed docs directory on main.
+The site generator uses the existing versioned package and checks its SHA-256 digest. For a hardware rebuild, set JIELI_TOOLCHAIN and AC79_SDK and run `./build.sh --release 1.3.0` inside RAVE-1. Review the new binary and update the package and digest before regenerating the site. GitHub Pages serves the committed docs directory on main.
 
 ## Credits
 
