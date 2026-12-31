@@ -1,0 +1,39 @@
+wav demo.wav
+wait 500
+expect playing 1
+shot screen.png
+wait 19000
+expect acidnotes >0
+wavstop
+tap PLAY
+wait 300
+expect playing 0
+tap PLAY
+wait 500
+expect playing 1
+wait 4000
+expect parsbad 0
+expect tempo 142
+turn SELECT 4 100
+wait 29000
+expect tempo 146
+turn K1 -5 100
+expect energy 63
+tapkey w0
+expect mutes 1
+tapkey w0
+expect mutes 0
+tapkey w15
+wait 2500
+expect style 4
+press SEL
+tapkey w4
+release SEL
+expect rave_mode 2
+press SEL
+tapkey w4
+release SEL
+expect rave_mode 0
+wait 510000
+expect track >2
+expect parsbad 0

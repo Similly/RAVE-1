@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "id": "rave",
+  "name": "RAVE-1",
+  "author": "RAVE-1 contributors",
+  "license": "GPL-3.0-only",
+  "tagline": "A generative techno machine for the FM-1",
+  "description": "RAVE-1 turns the M-VAVE FM-1 into a hypnotic techno and acid machine. It plays from the moment it's switched on: a breathing pad, a deep drone, a generative 303 line and grain, over drums you sequence.",
+  "tags": ["groovebox", "generative", "sequencer"],
+  "install": "https://similly.github.io/RAVE-1/install/",
+  "source": "https://github.com/Similly/RAVE-1",
+  "screenshot": "screen.png",
+  "hardware": {
+    "models": ["FM-1"],
+    "flash": ["856014", "B36014"],
+    "features": ["usb-audio-in", "screen-reader"]
+  },
+  "credits": "Derived from HYP-1 by RedtailWorks, a fork of AMB-1 by Charles Vestal, built on fm1-base and felucca-bsp, from Felucca by Leo Kuroshita (Hügelton Instruments)."
+}

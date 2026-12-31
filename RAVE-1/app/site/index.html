@@ -1,0 +1,36 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>RAVE-1 — Generative techno for the FM-1</title><meta name="description" content="Play acid, trance and techno sets on the M-VAVE FM-1. Try RAVE-1 in your browser or install the open-source firmware."></head><body>
+<main class="wrap">
+<section class="hero"><div class="copy"><small>● &nbsp; M-VAVE FM-1 &nbsp; / &nbsp; FIRMWARE 1.0.0</small>
+<h1>RAVE-1</h1><h2>Generative techno<br>for the FM-1.</h2>
+<p>Power on at 142 BPM. Shape the drums, bass and acid line with four knobs, or let the next track unfold on its own.</p>
+<div class="actions"><a class="hot" href="emu/">Play in browser ↗</a><a href="install/">Install firmware</a></div></div>
+<div class="art"><canvas id="scope" width="1200" height="1000" aria-hidden="true"></canvas>
+<div class="player"><button id="listen" aria-label="Play audio preview">▶</button><div><small>ACID TECHNO &nbsp; / &nbsp; 142 BPM</small><progress max="1" value="0" aria-label="Preview playback"></progress></div><output>0:00</output></div><audio preload="metadata" src="preview.wav"></audio></div></section>
+<section class="knobs"><small>01 &nbsp; / &nbsp; PERFORMANCE</small><h2>Four knobs. One evolving set.</h2>
+<div class="bank">
+<article><i style="--v:68%"></i><h3>Energy</h3>Drive the drums harder and bring up the rumble.</article>
+<article><i style="--v:58%"></i><h3>Acid</h3>Open the filter and push accents through the mix.</article>
+<article><i style="--v:28%"></i><h3>Melody</h3>Blend in pads and plucked arpeggios.</article>
+<article><i style="--v:45%"></i><h3>Evolve</h3>Set the pace of variation or hold a groove at zero.</article>
+</div></section>
+<section class="modes"><small>02 &nbsp; / &nbsp; SET MODES</small><h2>Choose how much to play.</h2>
+<p><b>JAM</b> Pick a style and ride the controls as new tracks emerge.</p><p><b>LIVE</b> Take over the arrangement and cue each break and drop.</p><p><b>AUTO</b> Move through nine styles with gradual tempo changes.</p>
+<a href="manual/">Read the field manual →</a></section>
+<footer>RAVE-1 &nbsp; / &nbsp; GPL-3.0-only &nbsp; · &nbsp; Based on <a href="https://github.com/RustyPawz/fm1-HYP1">HYP-1</a> and AMB-1. &nbsp; Experimental hardware build.</footer></main>
+<script>
+const audio=document.querySelector('audio'),btn=document.querySelector('#listen'),bar=document.querySelector('progress'),clock=document.querySelector('output'),ctx=document.querySelector('canvas').getContext('2d')
+function draw(t){
+ctx.clearRect(0,0,1200,1000)
+for(let j=0;j<68;j++){
+ctx.beginPath()
+for(let x=0;x<=1200;x+=3){
+let a=x/1200,b=j/68,u=a-.52+.14*Math.sin(b*5+t),env=Math.sin(Math.PI*a)**2
+let y=370+570*b-360*env*(.2+.8*Math.exp(-12*u*u))*(1+.2*Math.sin(16*a+7*b+t)+.12*Math.cos(39*a-9*b)+.04*Math.sin(120*a+20*b+t))
+ctx.lineTo(x,y)}
+ctx.lineTo(1200,1000);ctx.lineTo(0,1000);ctx.fillStyle='#101211';ctx.fill();ctx.strokeStyle='hsl('+(79+b*8)+' 99% '+(68-b*26)+'%)';ctx.lineWidth=2;ctx.stroke()
+}}
+draw(0)
+btn.onclick=()=>audio.paused?audio.play().catch(()=>clock.textContent='Error'):audio.pause()
+audio.onplay=audio.onpause=()=>{btn.textContent=audio.paused?'▶':'Ⅱ';btn.ariaLabel=(audio.paused?'Play':'Pause')+' audio preview'}
+audio.ontimeupdate=()=>{let t=audio.currentTime;bar.value=t/audio.duration||0;clock.textContent='0:'+String(Math.floor(t)).padStart(2,'0');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)draw(t*.6)}
+</script></body></html>

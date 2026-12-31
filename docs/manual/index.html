@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RAVE: RAVE-1 field manual</title>
+<meta name="description" content="RAVE-1 field manual for RAVE, a firmware for the M-VAVE FM-1.">
+<link rel="icon" href="data:,"><link rel="stylesheet" href="../site.css"></head><body class="manual"><nav class="top" aria-label="Main"><a href="../">RAVE-1</a><a href="../emu/">Emulator</a><a href="../manual/" aria-current="page">Manual</a><a href="../install/">Installer</a><a href="https://github.com/Similly/RAVE-1">GitHub ↗</a></nav><main class="guide"><h1>RAVE-1 field manual</h1>
+<h2 id="first-session">First session</h2>
+<p>Turn MASTER down before you switch on. RAVE-1 starts playing Acid Techno in F minor at 142 BPM in JAM mode. Bring the volume up slowly. Press PLAY to stop and again to restart. Effects ring out after stopping.</p>
+<p>In the emulator, click Switch on and use Space for PLAY. Drag a knob vertically or use the scroll wheel. Hold Shift while clicking a button to latch it, then click again to release. Press Esc to return HOME.</p>
+<h2 id="shape-the-groove">Shape the groove</h2>
+<p>On HOME, turn SELECT to change the target tempo between 70 and 190 BPM. The current BPM is at the top right. The lower display shows the bar, target tempo and track length. By default, tempo changes take 16 bars in whole BPM steps. External MIDI clock takes priority.</p>
+<ul><li><strong>Energy</strong> controls drums, bass, rumble and drive.</li><li><strong>Acid</strong> sets the acid level, filter, resonance, accents and density.</li><li><strong>Melody</strong> brings in pads and a plucked arpeggio.</li><li><strong>Evolve</strong> controls variation and motion. Turn it to zero to hold the groove.</li></ul>
+<p>Try reducing Melody, raising Acid and turning Energy down before a break. Press white key 13, then 14 when you want a four-bar build into the drop.</p>
+<h2 id="performance-keys">Performance keys</h2>
+<p>Count the white keys from the left on HOME. In the emulator use Q through I for keys 1–8 and A through K for 9–16.</p>
+<ul><li><strong>1–3</strong> toggle kick, kick rumble and bass.</li><li><strong>4–6</strong> toggle hats, clap and percussion.</li><li><strong>7–9</strong> toggle pad and pluck on 8, acid on 7 and noise on 9. The pad and noise share an effects group.</li><li><strong>10</strong> plays a fill while held.</li><li><strong>11 and 12</strong> queue acid and bass variations.</li><li><strong>13</strong> cues a breakdown.</li><li><strong>14</strong> starts a four-bar build and drop.</li><li><strong>15</strong> starts a build during a break or drops early during a build.</li><li><strong>16</strong> queues the next style.</li></ul>
+<p>Hold black keys for effects. From left to right they trigger repeat, high-pass, low-pass, echo throw, gate, reverse, tape stop, crush, fill, fast repeat and slow gate. Press FX for the full effects layout.</p>
+<h2 id="set-modes-and-locks">Set modes and locks</h2>
+<p>Hold SEL and tap white key 5 to cycle from JAM to LIVE to AUTO and back. From power-on, tap twice while holding SEL for AUTO.</p>
+<ul><li><strong>JAM</strong> keeps generating tracks in your style.</li><li><strong>LIVE</strong> pauses automatic arrangement changes. Patterns can still evolve.</li><li><strong>AUTO</strong> moves through nine profiles and adjusts tempo across transitions. Each track lasts 160–256 bars with up to two planned breaks. The tempo transition begins 24 bars before the end.</li></ul>
+<p>Hold SEL and tap white keys 1–4 to lock the drums, bass figure, acid pattern or pad sound respectively. These locks allow shared harmony and mix changes. SEL with key 6 cycles through 16, 32, 64, 0, 4 and 8 bars of tempo smoothing. Zero changes tempo directly. SEL with key 7 undoes the last acid or bass variation within the current track.</p>
+<h2 id="track-controls">Track controls</h2>
+<p>On HOME, PRESETS selects a style, ALGORITHM queues a variation and EDIT cues another track in the same style. REC holds automatic arrangement, chord changes and pattern mutations. Modulation continues. Tap REC again to release.</p>
+<p>The styles are Hypnotic, Deep Techno, Hardgroove, Acid Techno, Acid Trance, Psy Trance, Hard Trance, Industrial and Hard Techno. JAM lets you keep the tempo when changing styles.</p>
+<h2 id="sound-editing-and-saving">Sound editing and saving</h2>
+<p>Use ENV for pad, LFO for bass, ARP for acid, SEQ for drums and GLO for global settings. Repeated presses open subpages. Hold SEQ to edit drum steps. Outside HOME, SELECT navigates pages and PRESETS selects a piece slot.</p>
+<p>SAVE on HOME writes sound parameters and drum patterns to the current slot. Writing flash can briefly interrupt playback. Save between performances. The ten slots store settings rather than an exact performance or generator state. The startup profile takes priority at power-on. Browser saves are local to the current browser.</p>
+<h2 id="installation-and-recovery">Installation and recovery</h2>
+<p>This experimental build has been tested in simulation only. Before installing, verify that your unit is an M-VAVE FM-1, back up your work and keep the original firmware available. Connect directly with a USB data cable. Close other MIDI apps. Open the installer in desktop Chrome or Edge and allow MIDI access when prompted. Check the detected model and package before confirming. Keep power and USB connected throughout the update.</p>
+<p>If the device is missing, check the cable and MIDI permissions before retrying. Never force a mismatched package. The installer includes an option to restore the manufacturer's firmware on a responding device. Restoring can erase saved data. Consult the platform recovery documentation in the source repository if the unit no longer responds.</p>
+<a href="../install/">Open installer →</a></main></body></html>

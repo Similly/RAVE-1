@@ -1,0 +1,10 @@
+/.venv/
+/.sdk/
+/.jieli/
+/.emsdk/
+/upstream/
+**/__pycache__/
+**/.playwright-cli/
+RAVE-1/app/build/
+*.zip
+.DS_Store

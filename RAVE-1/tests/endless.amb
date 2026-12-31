@@ -1,0 +1,15 @@
+wait 500
+press SEL
+tapkey w4
+release SEL
+press SEL
+tapkey w4
+release SEL
+expect rave_mode 0
+wait 10800000
+expect playing 1
+expect track >21
+expect parsbad 0
+expect peak_db_max -0.1
+expect peak_db_min -30
+shot after3h.png

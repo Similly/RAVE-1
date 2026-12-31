@@ -1,0 +1,30 @@
+# RAVE-1
+
+Generative acid, trance and techno firmware for the M-VAVE FM-1. Power on at 142 BPM in F minor. Use four knobs to shape energy, acid, melody and variation. Let AUTO change styles, steer tracks in JAM or take over the arrangement in LIVE.
+
+[Website](https://similly.github.io/RAVE-1/) · [Emulator](https://similly.github.io/RAVE-1/emu/) · [Manual](https://similly.github.io/RAVE-1/manual/) · [Installer](https://similly.github.io/RAVE-1/install/)
+
+**Experimental hardware build 1.0.0.** The host simulator ran for three hours and reached track 32. The firmware has not been tested on physical hardware. Back up your work before installing. Turn MASTER down before power-on. Playback starts immediately.
+
+![RAVE-1 display](RAVE-1/screen.png)
+
+## Development
+
+The [firmware project](RAVE-1/) includes the platform and board sources. See [build prerequisites](RAVE-1/BUILDING.md) and [performance controls](RAVE-1/app/docs/MANUAL.md). No submodule checkout is needed. With Python, Pillow and Emscripten installed, run the following from the repository root.
+
+```sh
+cd RAVE-1
+./build.sh --host
+mkdir -p app/build/check
+app/build/host/rave_host tests/rave.amb app/build/check
+./build.sh --web
+node tests/host/emu_test.mjs app/build/emu/app.wasm
+python3 pages.py
+python3 -m http.server 8249 --bind 127.0.0.1 --directory ../docs
+```
+
+The site generator uses the existing versioned package and checks its SHA-256 digest. For a hardware rebuild, set JIELI_TOOLCHAIN and AC79_SDK and run `./build.sh --release 1.0.0` inside RAVE-1. Review the new binary and update the package and digest before regenerating the site. GitHub Pages serves the committed docs directory on main.
+
+## Credits
+
+Derived from [HYP-1](https://github.com/RustyPawz/fm1-HYP1) by RedtailWorks and AMB-1 by Charles Vestal. Built on fm1-base and felucca-bsp. See [licensing and credits](RAVE-1/LICENSING.md) and [GPL-3.0-only](RAVE-1/LICENSE).

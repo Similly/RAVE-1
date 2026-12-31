@@ -1,0 +1,7 @@
+  ok rave_mode == 0
+  ok playing == 1
+  ok track == 32 (>21)
+  ok parsbad == 0
+  ok peak -16.2 dBFS (max -0.1)
+  ok peak -16.2 dBFS (min -30)
+host: 10800688 ms simulated, 34351 blits, render 0.6% of real time (host CPU)
