@@ -25,7 +25,7 @@ static const char *entry_value(int k,char *buf){
     case S_SCALE:return EN_MODE_NAME[v];
     case M_THEME:case M_MIDI:case M_TUNE:
         en_param_text(menu_par(k),proj.par[menu_par(k)],buf);return buf;
-    case M_VERSION:return "1.3.0";
+    case M_VERSION:return "1.3.1";
     case M_MAP:case M_HAND:case M_REMOTE:return "";
     case M_SLOT:return piece_name(menu.slot);
     case M_ALLOWED:v=enabled_styles();break;

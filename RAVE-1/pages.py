@@ -7,10 +7,10 @@ import make_site
 
 out=Path('../docs')
 stage=Path('app/build/pages')
-pkg=Path('rave-1.3.0.fwsc')
+pkg=Path('rave-1.3.1.fwsc')
 digest=hashlib.sha256(pkg.read_bytes()).hexdigest()
 assert digest==Path('SHA256SUMS').read_text().split()[0]
-make_site.main('app',pkg,'1.3.0',stage)
+make_site.main('app',pkg,'1.3.1',stage)
 out.mkdir(exist_ok=True)
 shutil.copytree("screenshots",out/"screenshots",dirs_exist_ok=True)
 for folder in ['install','manual','firmware','emu','words']:
@@ -32,7 +32,7 @@ for page in ['', 'manual','install','emu']:
         html=html.split('<style>')[0]+'</head><body><main class="guide">'+html[html.index('<h1>'):html.index('</main>')]+'<a href="../install/">Open installer →</a></main></body></html>'
     if page=='install':
         html=re.sub(r'\bRAVE\b(?!-1)','RAVE-1',html)
-        html=html.replace('</h1>',f'''</h1><div class="warning"><strong>Experimental build · 1.3.0</strong><br>Tested in simulation only. Installing replaces your FM-1 firmware and may erase saved data. Back up your work and turn MASTER down before starting. Playback starts automatically after reboot.</div>
+        html=html.replace('</h1>',f'''</h1><div class="warning"><strong>Experimental build · 1.3.1</strong><br>Tested in simulation only. Installing replaces your FM-1 firmware and may erase saved data. Back up your work and turn MASTER down before starting. Playback starts automatically after reboot.</div>
 <p><a href="../firmware/{pkg}" download>Download the firmware package ↓</a> · <a href="../manual/#installation-and-recovery">Read the setup guide</a></p>''',1)
         html=html.replace('href="../backup/"','href="../manual/#installation-and-recovery"')
         html=html.replace('const r = await fetch(meta.pkg);',f'''const r = await fetch(meta.pkg);
@@ -42,7 +42,7 @@ for page in ['', 'manual','install','emu']:
       if(sum !== "{digest}") throw new Error("Firmware checksum mismatch. Installation stopped.");
     }}''')
     if page=='emu':
-        html=html.replace('fetch("app.wasm")','fetch("app.wasm?v=1.3.0")')
+        html=html.replace('fetch("app.wasm")','fetch("app.wasm?v=1.3.1")')
         html=html.replace('a new piece at random','restart at 142 BPM').replace('Start audio →','Switch on →')
     html=html.replace('</head>',f'<link rel="icon" href="data:,"><link rel="stylesheet" href="{prefix}site.css"></head>',1)
     html=html.replace('<body>',f'<body class="{page or "home"}">{nav}',1)

@@ -76,7 +76,7 @@ Hold SEL and tap white keys 1–4 to lock the drums, bass figure, acid pattern o
 
 Open GLO → Transitions and change the first row with knob 1. Alternatively, hold SEL on HOME and tap white key 8 to cycle MIX → BREAK → CUT. The top line shows the selection.
 
-- **MIX** is the default. Choose 4, 8 or 16 bars. At the default 8 bars, melody and acid fade out over bars 1–2. Bass and effect returns fade over bars 3–4. The new kit and bass enter on bar 5. Acid fades in during bars 6–7 and melody returns in bar 8. The kick keeps its pulse.
+- **MIX** is the default. Choose 4, 8 or 16 bars. At the default 8 bars, melody and acid fade out over bars 1–2. Bass and effect returns fade over bars 3–4. In bar 5, the new kick starts slightly softer and percussion builds over one bar. Bass fades in over a bar and a half. Acid fades in during bars 6–7 and melody returns in bar 8. The kick keeps its pulse.
 - **BREAK** starts with a one-bar breakdown, builds for four bars and drops into the new track in bar 6.
 - **CUT** switches on the next downbeat, with a short fade to avoid clicks and a gradual return of effects.
 

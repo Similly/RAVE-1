@@ -2356,17 +2356,25 @@ static void fx_control(uint32_t n)              /* once a chunk: what the held e
     float dt = (float)n * (1.0f / EN_SR);
     int t, want = -1;
     float bass_gain=1.0f,acid_gain=1.0f,pad_gain=1.0f,wet=1.0f;
+    float tops_gain=1.0f,kick_gain=1.0f;
     if(fade_kind){
         float bar=((float)fade_step+fm_minf(1.0f,(float)step_t/step_len))*0.0625f;
         if(fade_kind==1+RAVE_MIX){
             bar*=8.0f/(float)fade_bars;
             /* 1–2: clear leads. 3–4: clear low end and returns.
-             * 5: new rhythm. 6–7: acid. 8: melody. */
+             * 5–6: ease in the new rhythm. 6–7: acid. 8: melody. */
             pad_gain=acid_gain=fm_clampf(1.0f-bar*0.5f,0.0f,1.0f);
             bass_gain=wet=fm_clampf(2.0f-bar*0.5f,0.0f,1.0f);
             if(bar>=4.0f){
-                bass_gain=1.0f;
-                wet=fm_minf(1.0f,bar-4.0f);
+                /* Preserve the pulse at the kit swap. Bring back transients
+                 * before the bass reaches full level, in musical time. */
+                float age=bar-4.0f;
+                float low=fm_minf(1.0f,age*(2.0f/3.0f));
+                float tops=fm_minf(1.0f,age);
+                bass_gain=low*low*(3.0f-2.0f*low);
+                tops_gain=0.55f+0.45f*tops*tops*(3.0f-2.0f*tops);
+                kick_gain=0.90f+0.10f*fm_minf(1.0f,age*2.0f);
+                wet=tops;
                 acid_gain=fm_clampf((bar-5.0f)*0.5f,0.0f,1.0f);
                 pad_gain=fm_clampf(bar-7.0f,0.0f,1.0f);
             }
@@ -2391,6 +2399,8 @@ static void fx_control(uint32_t n)              /* once a chunk: what the held e
     fx_on = m;
     for (t = 0; t < EN_NTRACK; t++) {           /* mute and solo: 5 ms ramps */
         float tgt = (!(m >> (FX_MUTE0 + t) & 1u) && (!solo || (solo >> t & 1u))) ? 1.0f : 0.0f, d = (float)n * (1.0f / 220.0f);
+        if(t==TR_KICK)tgt*=kick_gain;
+        if(t==TR_HATS||t==TR_SNARE)tgt*=tops_gain;
         if(t==TR_DRONE)tgt*=bass_gain;
         if(t==TR_ACID)tgt*=acid_gain;
         trk_g[t] = trk_g1[t];
