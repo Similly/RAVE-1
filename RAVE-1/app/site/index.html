@@ -22,9 +22,9 @@ const audio=document.querySelector('audio'),btn=document.querySelector('#listen'
 function draw(t){
 ctx.clearRect(0,0,1200,1000)
 for(let j=0;j<68;j++){
-ctx.beginPath()
+let b=j/68;ctx.beginPath()
 for(let x=0;x<=1200;x+=3){
-let a=x/1200,b=j/68,u=a-.52+.14*Math.sin(b*5+t),env=Math.sin(Math.PI*a)**2
+let a=x/1200,u=a-.52+.14*Math.sin(b*5+t),env=Math.sin(Math.PI*a)**2
 let y=370+570*b-360*env*(.2+.8*Math.exp(-12*u*u))*(1+.2*Math.sin(16*a+7*b+t)+.12*Math.cos(39*a-9*b)+.04*Math.sin(120*a+20*b+t))
 ctx.lineTo(x,y)}
 ctx.lineTo(1200,1000);ctx.lineTo(0,1000);ctx.fillStyle='#101211';ctx.fill();ctx.strokeStyle='hsl('+(79+b*8)+' 99% '+(68-b*26)+'%)';ctx.lineWidth=2;ctx.stroke()
