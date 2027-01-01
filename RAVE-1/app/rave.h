@@ -55,6 +55,7 @@ static unsigned dice(void){
     rv.seed=1664525u*rv.seed+1013904223u;
     return rv.seed>>8;
 }
+#include "director.h"
 static void param(int p,int v){
     v=clamp_par(p,v);
     if(proj.par[p]==v)return;
@@ -62,6 +63,7 @@ static void param(int p,int v){
     if(rv.staging)en_bar_set(p,v);
     else en_set(p,v);
 }
+#include "composer.h"
 static void macros(int group){
     int e=rv.macro[0],a=rv.macro[1],m=rv.macro[2],v=rv.macro[3];
     if(group<0||group==0){
@@ -104,12 +106,16 @@ static void move_key(void){
         rv.key_age=0;
     }
     int step=(roll&8)?7:5;
+    if(!rv.mode&&setplan.planned&&setplan.next.step)step=setplan.next.step;
     if(policy==3 && rv.staging && rv.active==RAVE_BREAK)
         step=(roll&8)?3:9;
     param(P_ROOT,(proj.par[P_ROOT]+step)%12);
 }
 static void track_start(int style,int first){
     const RaveStyle *s=&styles[style];
+    Director *d=&setplan;
+    if(!first)remember_track();
+    if(rv.mode||!d->planned||style!=d->next.style)d->planned=0;
     rv.undoWave=-1;rv.style=style;rv.track++;rv.bar=0;
     rv.staging=!first&&en_playing;
     if(!first)move_key();
@@ -119,30 +125,34 @@ static void track_start(int style,int first){
     if(first||rv.mode==0||style!=rv.manual){
         rv.macro[0]=s->energy;rv.macro[1]=s->acid;rv.macro[2]=s->melody;
     }
+    arrange();
     if(!rv.mode){
+        if(d->planned)rv.macro[0]=d->next.energy;
         if(PREF(S_CURVE)==1)rv.macro[0]=58;
         if(PREF(S_CURVE)==2)rv.macro[0]=limit100(40+6*rv.style);
         if(PREF(S_CURVE)==3)rv.macro[0]=(rv.track&1)?55:85;
     }
+    d->planned=0;
     rv.manual=style;
     if(!first&&!rv.mode&&rv.target!=auto_tempo(s->bpm))target(auto_tempo(s->bpm));
     if(!(rv.locks&1)){
         param(P_KIT_KICK,s->kit);param(P_KIT_HAT,s->kit);
         param(P_KIT_SNARE,s->kit);param(P_KIT_PERC,dice()%8);
         param(P_PATTERN,dice()%EN_NPAT);
-        for(int i=0;i<EN_NPAT;i++)en_pats[i][0]=0x1111;
+
     }
     if(!(rv.locks&2)){param(P_DR_INST,s->bass);rv.gate=s->gate;}
     if(!(rv.locks&4)){param(P_AC_WAVE,s->wave);param(P_AC_LEN,16);param(P_AC_SLIDE,25+dice()%45);}
     if(!(rv.locks&8))param(P_PADTONE,s->pad);
     param(P_ECHO,24);param(P_LINKS,0);macros(-1);
-    if(rv.staging){
-        en_swap(rv.gate,rv.macro[0],!(rv.locks&4));
-        rv.staging=0;
-    }else rave_gate=rv.gate;
+    compose(style);
+    en_swap(rv.macro[0],!(rv.locks&4));
+    rv.staging=0;
     en_section(EN_CMD_DROP);
 }
 static void rave_init(uint32_t seed){
+    memset(&setplan,0,sizeof setplan);setplan.random=seed^0x823abc91u;
+    en_duration(minutes[PREF(S_DURATION)]);
     memset(&rv,0,sizeof rv);rv.seed=seed;rv.dir=1;rv.mode=PREF(S_MODE);
     rv.transition=PREF(S_TRANS);rv.ramp=ramps[PREF(S_RAMP)];rv.macro[3]=PREF(S_EVOLVE);rv.undoWave=-1;
     rave_mute=rave_locks=rave_motif=0;rv.last=0;
@@ -164,7 +174,12 @@ static void variation(int what){
         param(P_AC_WAVE,(rv.undoWave+1+dice()%6)%8);
         param(P_AC_LEN,8+dice()%9);
     }
-    if((what&2)&&!(rv.locks&2))rv.gate=rave_gate=(rv.gate+1+dice()%3)%4;
+    if((what&2)&&!(rv.locks&2)){
+        int beat=dice()%4;
+        if(rv.style!=5)rv.gate^=1u<<(beat*4+1+dice()%3);
+        else rv.gate^=4u<<(beat*4);
+        rave_gate=rv.gate;
+    }
 }
 /* Schedule on the last sixteenth before a bar line.
  * phase counts bars of the active transition. Further requests wait in next. */
@@ -181,6 +196,14 @@ static void begin_transition(int style){
 }
 static void rave_tick(void){
     uint32_t n=en_bars;
+
+    en_scene=rv.mode==2?GROOVE:setplan.stage;
+    if(en_finished){rv.phase=rv.next=0;rv.last=0;return;}
+    if(en_outro&&!rv.phase){
+        rv.next=0;
+        setplan.stage=OUTRO;
+        return;
+    }
     if(!en_playing){
         rv.last=0;rv.phase=0;rv.next=0;rv.browsing=0;return;
     }
@@ -204,6 +227,7 @@ static void rave_tick(void){
         rv.phase=0;
         if(!rv.next)return;
     }
+    if(en_outro)return;
     if(rv.next){
         if(rv.browsing && (uint32_t)(plat_ms()-rv.turned)<350u)return;
         int style=rv.next-1;
@@ -216,19 +240,22 @@ static void rave_tick(void){
     int lead=rv.transition==RAVE_MIX?(2<<PREF(S_MIX)):rv.transition==RAVE_BREAK?5:0;
     if(b>=rv.length-lead){
         int s=rv.style;
-        if(!rv.mode)s=auto_style(s,1);
+        if(!rv.mode){
+            s=plan_next();
+            if(PREF(S_JOURNEY)==FREE)auto_style(rv.style,1);
+        }
         begin_transition(s);return;
     }
+    perform_bar(b);
     if(b==16)macros(-1);
-    if(b==32&&!(rv.locks&4))param(P_AC_CUT,24+rv.macro[1]*2/3);
-    if(b==48&&!(rv.locks&8))param(P_PAD,rv.macro[2]*4/5);
+    if(b==setplan.groove&&!(rv.locks&4))param(P_AC_CUT,24+rv.macro[1]*2/3);
+    if(b==setplan.groove+8&&!(rv.locks&8))param(P_PAD,rv.macro[2]*4/5);
     if(b==rv.length-24&&!rv.mode){
-        int next=auto_style(rv.style,0);
+        int next=plan_next();
         target(auto_tempo(styles[next].bpm));
     }
-    if(b==80&&rv.track%3==0&&!(rv.locks&4))rave_motif=3;
-    if(!(b%32)&&dice()%100u<(unsigned)rv.macro[3])variation(3);
-    if((b==64&&rv.form==2)||(b==rv.length-48&&rv.form))en_section(EN_CMD_BREAK);
-    if((b==72&&rv.form==2)||(b==rv.length-36&&rv.form))en_section(EN_CMD_BUILD);
-    if(b==76||b==rv.length-32) param(P_DRIVE,25+rv.macro[0]/2+PREF(S_DRIVE)-50);
+
+    if(!(b%32)&&setplan.stage==GROOVE&&dice()%100u<(unsigned)rv.macro[3])variation(3);
+
+    if(b==setplan.release) param(P_DRIVE,25+rv.macro[0]/2+PREF(S_DRIVE)-50);
 }

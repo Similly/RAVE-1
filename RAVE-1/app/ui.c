@@ -622,6 +622,7 @@ static void button(int b)
             say("STOPPED", 0);
         } else {
             en_seed(plat_ms());
+            if(en_finished)rave_init(plat_ms());
             en_play(1);
             say("PLAYING", 0);
         }
@@ -1660,6 +1661,7 @@ static void draw_main(void)
     if(!ui.view&&!ui.help){
         char t[12];
         h=hash(hash(hash(h,rv.bar),rv.style+rv.mode*16+en_sec*64),rv.target+rv.next*256);
+        h=hash(h,(PREF(S_DURATION)?en_elapsed:0)+65536u*PREF(S_DURATION)+16777216u*setplan.stage);
         h=hash(h,rv.phase+rv.active*16+rv.transition*64+rv.dest*256);
         h=hash(h,proj.par[P_TEMPO]+rv.length*256+rv.mix_bars*131072);
         if(ui.sig[1]==h)return;
@@ -1677,7 +1679,8 @@ static void draw_main(void)
             cv_text(x+4,16,&FONT_XS,mode_name(),K_DIM);
         }
         cv_text(10,43,&FONT_M,styles[rv.phase?rv.dest:rv.next?rv.next-1:rv.style].name,K_TEXT);
-        const char *state=!en_playing?"STOPPED":en_sec==1?"BREAK":en_sec==2?"BUILD":rv.next?"QUEUED":"GROOVE";
+        const char *state=en_finished?"SET END":!en_playing?"STOPPED":en_outro?"OUTRO":
+            en_sec==1?"BREAK":en_sec==2?"BUILD":rv.next?"QUEUED":rv.mode==2?"LIVE":phases[setplan.stage];
         int x=cv_text(10,77,&FONT_B,rv.phase?transitions[rv.active]:state,K_ACC);
         if(rv.phase){
             itoa_u(rv.phase,t);x=cv_text(x+6,77,&FONT_B,t,K_ACC);
@@ -1692,7 +1695,16 @@ static void draw_main(void)
         cv_text(x-15-text_w(&FONT_B,t),77,&FONT_B,t,K_TEXT);
         cv_rect(10,101,220,5,K_LINE);
         cv_rect(10,101,1+219*(rv.bar+1)/rv.length,5,K_PAD);
-        cv_text(10,118,&FONT_XS,"GLO  Settings",K_TEXT);
+        if(PREF(S_DURATION)){
+            int left=minutes[PREF(S_DURATION)]*60-(int)en_elapsed;
+            if(left<0)left=0;
+            itoa_u(left/60,t);
+            int tx=cv_text(10,118,&FONT_XS,t,K_TEXT);
+            tx=cv_text(tx,118,&FONT_XS,left%60<10?":0":":",K_TEXT);
+            itoa_u(left%60,t);
+            tx=cv_text(tx,118,&FONT_XS,t,K_TEXT);
+            cv_text(tx+5,118,&FONT_XS,"LEFT",K_DIM);
+        }else cv_text(10,118,&FONT_XS,"GLO  Settings",K_TEXT);
         cv_text(138,118,&FONT_XS,"SEL  Quick keys",K_TEXT);
         cv_blit(0,MAIN_Y);return;
     }

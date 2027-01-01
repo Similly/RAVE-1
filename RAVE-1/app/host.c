@@ -9,7 +9,16 @@
 int app_expect(const char *what, int *got)
 {
     int g;
-    if (!strcmp(what,"track"))g=rv.track;
+    if(!strcmp(what,"journey"))g=PREF(S_JOURNEY);
+    else if(!strcmp(what,"duration"))g=PREF(S_DURATION);
+    else if(!strcmp(what,"history"))g=setplan.count;
+    else if(!strcmp(what,"stage"))g=setplan.stage;
+    else if(!strcmp(what,"elapsed"))g=en_elapsed;
+    else if(!strcmp(what,"done"))g=en_finished;
+    else if(!strcmp(what,"outro"))g=en_outro;
+    else if(!strcmp(what,"bass_mask"))g=rave_gate;
+    else if(!strcmp(what,"identity"))g=PREF(S_IDENTITY);
+    else if (!strcmp(what,"track"))g=rv.track;
     else if (!strcmp(what,"root"))g=proj.par[P_ROOT];
     else if (!strcmp(what,"movement"))g=PREF(S_KEY_AUTO+rv.mode);
     else if (!strcmp(what,"menu"))g=menu.open?menu.page:-1;

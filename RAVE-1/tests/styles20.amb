@@ -1,0 +1,65 @@
+wait 500
+tap GLO
+turn K2 -1
+turn K1 15
+tap HOME
+press SEL
+tapkey w7
+tapkey w7
+release SEL
+tapkey w15
+wait 2120
+expect style 4
+expect bass_mask 17476
+expect lane0 4369
+expect parsbad 0
+tapkey w15
+wait 2120
+expect style 5
+expect bass_mask 61166
+expect lane0 4369
+expect parsbad 0
+tapkey w15
+wait 2120
+expect style 6
+expect bass_mask 52428
+expect lane0 4369
+expect parsbad 0
+tapkey w15
+wait 2120
+expect style 7
+expect bass_mask 17028
+expect lane0 4369
+expect parsbad 0
+tapkey w15
+wait 2120
+expect style 8
+expect bass_mask 16448
+expect lane0 4369
+expect parsbad 0
+tapkey w15
+wait 2120
+expect style 0
+expect bass_mask 9348
+expect lane0 4369
+expect parsbad 0
+tapkey w15
+wait 2120
+expect style 1
+expect bass_mask 18504
+expect lane0 4369
+expect parsbad 0
+tapkey w15
+wait 2120
+expect style 2
+expect bass_mask 42570
+expect lane0 4369
+expect parsbad 0
+tapkey w15
+wait 2120
+expect style 3
+expect bass_mask 22852
+expect lane0 4369
+expect parsbad 0
+expect history 9
+expect peak_db_max -0.1

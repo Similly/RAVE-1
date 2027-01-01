@@ -61,8 +61,8 @@
 <body class="install"><nav class="top" aria-label="Main"><a href="../">RAVE-1</a><a href="../emu/">Emulator</a><a href="../manual/">Manual</a><a href="../install/" aria-current="page">Installer</a><a href="https://github.com/Similly/RAVE-1">GitHub ↗</a></nav>
 <main>
   <button type="button" class="lang" id="lang" lang="ja">日本語</button>
-  <h1>Install RAVE-1</h1><div class="warning"><strong>Experimental build · 1.3.1</strong><br>Tested in simulation only. Installing replaces your FM-1 firmware and may erase saved data. Back up your work and turn MASTER down before starting. Playback starts automatically after reboot.</div>
-<p><a href="../firmware/rave-1.3.1.fwsc" download>Download the firmware package ↓</a> · <a href="../manual/#installation-and-recovery">Read the setup guide</a></p>
+  <h1>Install RAVE-1</h1><div class="warning"><strong>Experimental build · 2.0.0</strong><br>Tested in simulation only. Installing replaces your FM-1 firmware and may erase saved data. Back up your work and turn MASTER down before starting. Playback starts automatically after reboot.</div>
+<p><a href="../firmware/rave-2.0.0.fwsc" download>Download the firmware package ↓</a> · <a href="../manual/#installation-and-recovery">Read the setup guide</a></p>
   <p data-t="intro">Connect the FM-1 by USB, then press Install. It works in Chrome or Edge; the browser asks once to allow MIDI: allow it.</p>
   <p data-t="warn">Do not unplug the USB cable while writing.</p>
   <p class="small" data-t="direct"></p>
@@ -1095,7 +1095,7 @@ const log = (t) => {
   if (atEnd) el.scrollTop = el.scrollHeight;
 };
 let image = null, boot = null, res = null;
-const meta = {"version": "1.3.1", "product": "FM-1_91010301", "pkg": "../firmware/rave-1.3.1.fwsc", "backup": false, "res": null, "boot": {"pkg": "../firmware/m-bootloader-1.2.fwsc", "version": "1.2", "sha256": "0e89141f52d1f2d62198d4f69147a2c15c8360806e64d48002990a6fdab6d6dd"}};
+const meta = {"version": "2.0.0", "product": "FM-1_91020000", "pkg": "../firmware/rave-2.0.0.fwsc", "backup": false, "res": null, "boot": {"pkg": "../firmware/m-bootloader-1.2.fwsc", "version": "1.2", "sha256": "0e89141f52d1f2d62198d4f69147a2c15c8360806e64d48002990a6fdab6d6dd"}};
 /* the firmware's own steps around an install (its site's install_app script, or none): before(midi, ui) runs before
    anything is written, may ask (ui.ask) and returns its state, or false to stop there; after(midi, ui, state) once
    the new firmware has started (it waits for it itself). A failure in after is said, the install stays done */
@@ -1135,7 +1135,7 @@ window.addEventListener("beforeunload", (e) => { if (writing) { e.preventDefault
     if (r.ok) {
       const bytes = await r.clone().arrayBuffer();
       const sum = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)), x => x.toString(16).padStart(2,"0")).join("");
-      if(sum !== "de095191eaaab96aee8cf1010f2fb1a69450cd9aedef1d498bb5ed724f516bbc") throw new Error("Firmware checksum mismatch. Installation stopped.");
+      if(sum !== "2671a145b94a705b2768d762033d793b7d4f172dad0a86dfbdee47ea828c1809") throw new Error("Firmware checksum mismatch. Installation stopped.");
     }
     if (!r.ok) throw new Error(`${meta.pkg}: HTTP ${r.status}`);
     const pkg = new Uint8Array(await r.arrayBuffer());

@@ -141,7 +141,7 @@ body.stream .ctl.knob.sv-turn > circle:first-child { stroke: #ff9a3c; stroke-wid
 <main>
 <header>
   <h1>RAVE-1</h1>
-  <p>Press <b>GLO</b> for settings or hold <b>SEL</b> for quick actions.</p>
+  <p><b>GLO</b> Settings &nbsp; · &nbsp; <b>Knob 2</b> Two clicks left for Set director &nbsp; · &nbsp; Hold <b>SEL</b> for shortcuts</p>
 </header>
 
 <details style="text-align:center;margin:10px auto;color:#c6a4ff"><summary style="cursor:pointer">Enlarge display</summary>
@@ -156,8 +156,8 @@ body.stream .ctl.knob.sv-turn > circle:first-child { stroke: #ff9a3c; stroke-wid
 <div class="bar">
   <span id="status">Off. Sound starts when you switch it on.</span>
   <span class="cpu" id="cpu"></span>
-  <button id="reset" type="button" title="Power off and on: restart at 142 BPM (stored pieces kept)">New start</button>
-  <button id="forget" type="button" title="Forget every stored piece and the theme">Forget stored</button>
+  <button id="reset" type="button" title="Restart with saved preferences">New start</button>
+  <button id="forget" type="button" title="Clear saved sounds and preferences">Forget stored</button>
 </div>
 
 <section class="midi" id="midi" aria-labelledby="midi-h">
@@ -173,9 +173,9 @@ body.stream .ctl.knob.sv-turn > circle:first-child { stroke: #ff9a3c; stroke-wid
 </section>
 
 <section class="help">
-<div><h2>RAVE-1 · 1.3.1</h2><p>Switch on → Acid Techno · 142 BPM. PLAY stops or restarts. On HOME turn SELECT for tempo, PRESETS for style and ALGORITHM for a variation. The four knobs shape energy, acid, melody and evolution.</p>
+<div><h2>RAVE-1 · 2.0.0</h2><p>Switch on → Acid Techno · 142 BPM. PLAY stops or restarts. On HOME turn SELECT for tempo, PRESETS for style and ALGORITHM for a variation. The four knobs shape energy, acid, melody and evolution.</p>
 <p>White keys 1–9 toggle layers. Hold 10 for a fill. 11–12 vary acid and bass. 13–16 trigger break, build, drop and next style. Hold black keys for effects.</p></div>
-<div><h2>Settings · GLO</h2><p>Turn SELECT to browse and knob 1 to change a value. Use knob 2 to jump pages. Press EDIT for actions and HOME to exit. Open Device → Panel guide for help.</p><p>Hold SEL on HOME to see shortcuts. EDIT opens Track, SAVE opens Favorites and REC holds the groove.</p></div>
+<div><h2>Settings · GLO</h2><p>Turn SELECT to browse and knob 1 to change a value. Use knob 2 to jump pages. Press EDIT for actions and HOME to exit. Open Device → Panel guide for help.</p><p><b>Set director</b> · From HOME press GLO and turn knob 2 two clicks left. Pick a journey for AUTO or set a timer in any mode. One click right opens Composition.</p><p>Hold SEL on HOME to see shortcuts. EDIT opens Track, SAVE opens Favorites and REC holds the groove.</p></div>
   <div>
     <h2>Mouse, touch and keyboard</h2>
     <ul>
@@ -668,7 +668,7 @@ async function switchOn() {
   go.textContent = "Starting...";
   try {
     const ac = new AudioContext({ sampleRate: 44100, latencyHint: "interactive" });
-    const [wasm] = await Promise.all([fetch("app.wasm?v=1.3.1").then((r) => { if (!r.ok) throw new Error(`amb.wasm: ${r.status}`); return r.arrayBuffer(); }),
+    const [wasm] = await Promise.all([fetch("app.wasm?v=2.0.0").then((r) => { if (!r.ok) throw new Error(`amb.wasm: ${r.status}`); return r.arrayBuffer(); }),
                                       ac.audioWorklet.addModule("worklet.js")]);
     node = new AudioWorkletNode(ac, "amb", { numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [2] });
     node.connect(ac.destination);

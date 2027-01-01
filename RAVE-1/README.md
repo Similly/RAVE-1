@@ -4,9 +4,17 @@ Generative acid, trance and techno firmware for the M-VAVE FM-1. Power on at 142
 
 [Website](https://similly.github.io/RAVE-1/) · [Emulator](https://similly.github.io/RAVE-1/emu/) · [Manual](https://similly.github.io/RAVE-1/manual/) · [Installer](https://similly.github.io/RAVE-1/install/)
 
-**Experimental hardware build 1.3.1.** The original 1.0.0 host simulator ran for three hours and reached track 32. The firmware has not been tested on physical hardware. Back up your work before installing. Turn MASTER down before power-on. Playback starts immediately.
+**Experimental hardware build 2.0.0.** A three-hour AUTO run in the v2.0 host simulator reached track 32. The firmware has not been tested on physical hardware. Back up your work before installing. Turn MASTER down before power-on. Playback starts immediately.
 
 ![RAVE-1 display](screen.png)
+
+## 2.0.0
+
+JAM starts immediately. Choose AUTO on GLO → Playback for a guided set. From Playback turn knob 2 two clicks left for Set director or one click left for Composition.
+
+- Seven journeys, 16 tracks of session history and an optional 30–180 minute timer with a closing fade.
+- Nine rhythm profiles, evolving arrangements and recurring themes.
+- Rolling bass, gated pads, FM and layered saw leads, reverse swells and drop impacts.
 
 ## 1.3.1
 
@@ -46,7 +54,7 @@ python3 pages.py
 python3 -m http.server 8249 --bind 127.0.0.1 --directory ../docs
 ```
 
-The site generator uses the existing versioned package and checks its SHA-256 digest. For a hardware rebuild, set JIELI_TOOLCHAIN and AC79_SDK and run `./build.sh --release 1.3.1` inside RAVE-1. Review the new binary and update the package and digest before regenerating the site. GitHub Pages serves the committed docs directory on main.
+The site generator uses the existing versioned package and checks its SHA-256 digest. For a hardware rebuild, set JIELI_TOOLCHAIN and AC79_SDK and run `./build.sh --release 2.0.0` inside RAVE-1. Review the new binary and update the package and digest before regenerating the site. GitHub Pages serves the committed docs directory on main.
 
 ## Credits
 

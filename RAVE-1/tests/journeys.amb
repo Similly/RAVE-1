@@ -1,0 +1,64 @@
+wait 500
+tap GLO
+turn K1 -1
+turn K2 -2
+turn K1 -2
+expect journey 0
+tap HOME
+wait 345000
+expect history 1
+expect style 4
+tap GLO
+turn K2 -2
+turn K1 1
+expect journey 1
+tap HOME
+wait 500000
+expect history >1
+expect playing 1
+expect parsbad 0
+tap GLO
+turn K2 -2
+turn K1 1
+expect journey 2
+tap HOME
+wait 500000
+expect history >2
+expect playing 1
+expect parsbad 0
+tap GLO
+turn K2 -2
+turn K1 1
+expect journey 3
+tap HOME
+wait 500000
+expect history >3
+expect playing 1
+expect parsbad 0
+tap GLO
+turn K2 -2
+turn K1 1
+expect journey 4
+tap HOME
+wait 500000
+expect history >4
+expect playing 1
+expect parsbad 0
+tap GLO
+turn K2 -2
+turn K1 1
+expect journey 5
+tap HOME
+wait 500000
+expect history >5
+expect playing 1
+expect parsbad 0
+tap GLO
+turn K2 -2
+turn K1 1
+expect journey 6
+tap HOME
+wait 500000
+expect history >6
+expect playing 1
+expect parsbad 0

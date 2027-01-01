@@ -1,6 +1,6 @@
-# RAVE-1 · 1.3.1 für den M-VAVE FM-1
+# RAVE-1 · 2.0.0 für den M-VAVE FM-1
 
-Entwicklungsbuild 75C81CCB · Paketkennung FM-1_91010301 · GPL-3.0-only
+Entwicklungsbuild 31063053 · Paketkennung FM-1_91020000 · GPL-3.0-only
 
 ## Sofort ausprobieren
 
@@ -43,7 +43,7 @@ GLO öffnet Playback. SELECT wählt eine Zeile, Regler 1 ändert den Wert und Re
 ### Auf HOME SEL halten und weiße Taste drücken
 
 - 1 bis 4 schützen Drum-Pattern und Kit, Bassfigur, Acid-Figur oder Pad-Sound vor automatischem Austausch. Harmonie und übergreifende Mixbewegungen bleiben aktiv.
-- 5 wechselt JAM → LIVE → AUTO → JAM. Zweimal drücken für AUTO. JAM erzeugt fortlaufend Tracks im gewählten Stil. LIVE hält die Arrangement-Automatik an. AUTO fährt die neun Stile auf und ab und passt das Tempo an.
+- 5 wechselt JAM → LIVE → AUTO → JAM. Zweimal drücken für AUTO. JAM erzeugt fortlaufend Tracks im gewählten Stil. LIVE hält die Arrangement-Automatik an. AUTO wählt passende Folgetracks und passt das Tempo an.
 - 6 wechselt die Rampenlänge zwischen 16, 32, 64, 0, 4 und 8 Takten. Null bedeutet direkt.
 - 7 nimmt die letzte Acid-/Bassvariation zurück. Das Undo umfasst einen Schritt innerhalb eines Tracks.
 - 8 wechselt zwischen MIX (4, 8 oder 16 Takte), BREAK (ein Takt Break, vier Takte Build, Drop in Takt sechs) und CUT (nächste Eins). PRESETS wartet 350 ms nach dem letzten Drehimpuls.
@@ -52,7 +52,15 @@ ENV, LFO, ARP, SEQ und GLO führen zu Sounds, Modulation, Melodie und Acid, Drum
 
 ### Arrangement
 
-Die neun Profile sind Hypnotic, Deep Techno, Hardgroove, Acid Techno, Acid Trance, Psy Trance, Hard Trance, Industrial und Hard Techno. Die Tracks dauern 160 bis 256 Takte mit null bis zwei geplanten Breaks. Ab dem dritten Track kehrt alle drei Tracks das Anfangsmotiv in Takt 80 zurück, sofern Acid frei ist. Im AUTO-Outro beginnt 24 Takte vor dem Wechsel die Tempoanpassung. Die Stimmen wechseln gestaffelt mit gemeinsamem Effektweg. Es gibt keine zwei separat mischbaren Decks oder zeitlich festgelegte Set-Länge.
+Die neun Profile sind Hypnotic, Deep Techno, Hardgroove, Acid Techno, Acid Trance, Psy Trance, Hard Trance, Industrial und Hard Techno. Die Tracks dauern 160 bis 256 Takte mit null bis zwei geplanten Breaks. In AUTO wird der nächste Track 24 Takte vor dem Wechsel vorbereitet.
+
+## Set Director und Komposition
+
+GLO öffnen und Regler 2 zwei Schritte nach links drehen. Set director bietet sieben Verläufe für AUTO. Waves ist voreingestellt. Free folgt der bisherigen Stilreihenfolge. Diversity begrenzt Wiederholungen und Continuity bevorzugt ähnliche Tempi und Energie. Der Verlauf der letzten 16 Tracks bleibt für die laufende Session im Speicher.
+
+Set length gilt auch für JAM und LIVE. Endless läuft unbegrenzt. Die Zeitwahl von 30 bis 180 Minuten zählt ab Wiedergabestart. PLAY pausiert die Uhr. REC lässt die Zeit weiterlaufen. Die letzten 24 Sekunden bilden das Outro. Nach SET END beginnt PLAY ein neues Set.
+
+Von Playback führt ein Schritt nach links zu Composition. Stiltreue, Komplexität, Motivgedächtnis und Arrangement wirken ab dem nächsten Track. Die Einstellungen bleiben beim Neustart erhalten.
 
 ## Hardware und Grenzen
 
@@ -72,8 +80,8 @@ app/build/host/rave_host tests/endless.amb app/build/endless
 ./build.sh --web
 python3 standalone.py
 node tests/host/emu_test.mjs app/build/emu/app.wasm
-./build.sh --release 1.3.1
+./build.sh --release 2.0.0
 shasum -a 256 -c SHA256SUMS
 ```
 
-Der letzte Befehl prüft die gelieferten Dateien. Die neu gebaute Firmware liegt in app/build/rave-1.3.1.fwsc. Der Hosttest prüft Start, Stop, Neustart, Tempo, Makro, Mutes, Stil- und Moduswechsel. Der dreistündige AUTO-Lauf erreichte Track 32. Die Tests messen keine CPU-Auslastung auf dem FM-1. Vor dem ersten Live-Einsatz alle Profile und insbesondere gleichzeitige Effekte auf Aussetzer prüfen.
+Der letzte Befehl prüft die gelieferten Dateien. Die neu gebaute Firmware liegt in app/build/rave-2.0.0.fwsc. Der Hosttest prüft Start, Stop, Neustart, Tempo, Makro, Mutes, Stil- und Moduswechsel. Der dreistündige AUTO-Lauf erreichte Track 32. Die Tests messen keine CPU-Auslastung auf dem FM-1. Vor dem ersten Live-Einsatz alle Profile und insbesondere gleichzeitige Effekte auf Aussetzer prüfen.

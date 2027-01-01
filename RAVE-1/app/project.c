@@ -143,6 +143,7 @@ static void bank_load(void)
     if(n>=off+1+S_KEY_AUTO && rd32(raw)==BANK_MAGIC && rd32(raw+4)==BANK_FORMAT && npar==P_NPARAMS){
         preferences_t p=bank.prefs;
         if(raw[off]==1)memcpy(p.v,raw+off+1,S_KEY_AUTO); /* v1.2 */
+        else if(raw[off]==2&&n>=off+1+S_JOURNEY)memcpy(p.v,raw+off+1,S_JOURNEY);
         else if(n>=off+(int)sizeof p)memcpy(&p,raw+off,sizeof p);
         if(valid_settings(&p))bank.prefs=p;
     }

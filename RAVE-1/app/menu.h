@@ -7,7 +7,7 @@ enum { M_THEME=S_COUNT,M_MIDI,M_TUNE,M_VERSION,M_RESET,M_ALLOWED,M_SLOT,M_LOAD,M
 typedef struct { int key; const char *label,*hint; } Entry;
 typedef struct { const char *name; Entry row[4]; } Page;
 enum { PG_PLAY,PG_MIX,PG_GEN,PG_AUTO,PG_AUDIO,PG_SOUND,PG_SYSTEM,PG_ABOUT,
-       PG_LOCK,PG_TOOLS,PG_KEYS,PG_STYLES,PG_STYLES2,PG_STYLES3,PG_FAV,PG_TRACK,PG_MAP,PG_PADS,PG_PADS2,PG_PADS3,PG_PADS4,PG_SHORT,PG_MOVEMENT,PG_COUNT };
+       PG_LOCK,PG_TOOLS,PG_KEYS,PG_STYLES,PG_STYLES2,PG_STYLES3,PG_FAV,PG_TRACK,PG_MAP,PG_PADS,PG_PADS2,PG_PADS3,PG_PADS4,PG_SHORT,PG_MOVEMENT,PG_DIRECTOR,PG_COMPOSE,PG_COUNT };
 static const Page pages[PG_COUNT]={
  {"Playback",{{S_MODE,"Mode",""},{S_PLAY,"Autoplay","Start playing on power-up."},
     {S_STYLE,"Start style","Style loaded on power-up."},{S_TEMPO,"Start BPM","Tempo loaded on power-up."}}},
@@ -21,6 +21,10 @@ static const Page pages[PG_COUNT]={
     {S_RUMBLE,"Rumble","50 follows the kick profile."},{S_DUCK,"Sidechain","How far the kick ducks the mix."}}},
  {"Sound",{{S_LIMIT,"Limiter","Soft ceiling for the stereo mix."},{S_ROOT,"Root","Transpose the tonal center."},
     {S_SCALE,"Scale","Note pool for generated parts."},{M_SPACE,"Echo / reverb","Edit space and echo controls."}}},
+ [PG_DIRECTOR]={"Set director",{{S_JOURNEY,"Journey",""},{S_DURATION,"Set length","Playing time, including outro."},
+    {S_DIVERSITY,"Diversity","Avoid recently played styles."},{S_CONTINUITY,"Continuity","Prefer small tempo changes."}}},
+ [PG_COMPOSE]={"Composition",{{S_IDENTITY,"Style identity","Follow the style rhythm closely."},{S_COMPLEX,"Complexity","More hits and octave changes."},
+    {S_MEMORY,"Motif memory","Recall and revisit acid themes."},{S_ARRANGE,"Arrangement","Auto, steady or dramatic."}}},
  [PG_MOVEMENT]={"Key movement",{{S_KEY_JAM,"JAM",""},{S_KEY_AUTO,"AUTO",""},
     {S_KEY_LIVE,"LIVE",""},{S_ROOT,"Root","Set the current and startup root."}}},
  [PG_SYSTEM]={"System",{{M_THEME,"Theme","Choose display colors."},{S_GLOW,"Key glow","Light the inactive panel keys."},
@@ -82,6 +86,9 @@ static void remember(void){
     ui.act_t=plat_ms();
 }
 static void menu_apply(int k){
+    if(k==S_DURATION)en_duration(minutes[PREF(k)]);
+    if(k==S_MODE||k==S_JOURNEY||k==S_LOW||k==S_HIGH||k==S_DIVERSITY||k==S_CONTINUITY||
+       (k>=S_ALLOW&&k<S_MASTER))setplan.planned=0;
     if(k==S_MODE)rv.mode=PREF(k);
     if(k==S_TRANS)rv.transition=PREF(k);
     if(k==S_RAMP){rv.ramp=ramps[PREF(k)];target(rv.target);}
@@ -106,6 +113,10 @@ static void menu_change(int delta){
         v=v<r->min?r->min:v>r->max?r->max:v;
         if(k>=S_ALLOW&&k<S_MASTER&&!v&&PREF(k)&&enabled_styles()==1){
             menu.notice=1;return;
+        }
+        if(k==S_DURATION&&v&&!en_finished&&minutes[v]*60<=(int)en_elapsed){
+            while(v>0&&v<5&&minutes[v]*60<=(int)en_elapsed)v+=delta<0?-1:1;
+            if(minutes[v]*60<=(int)en_elapsed)v=0;
         }
         if(k==S_LOW&&v>PREF(S_HIGH))v=PREF(S_HIGH);
         if(k==S_HIGH&&v<PREF(S_LOW))v=PREF(S_LOW);
@@ -179,7 +190,7 @@ static void menu_action(void){
     else menu_change(1);
 }
 /* Keep the settings loop short. Subpages form their own local lists. */
-static const uint8_t main_pages[]={PG_PLAY,PG_MIX,PG_GEN,PG_AUTO,PG_AUDIO,PG_SOUND,PG_MOVEMENT,PG_SYSTEM,PG_ABOUT};
+static const uint8_t main_pages[]={PG_PLAY,PG_MIX,PG_GEN,PG_AUTO,PG_AUDIO,PG_SOUND,PG_MOVEMENT,PG_SYSTEM,PG_ABOUT,PG_DIRECTOR,PG_COMPOSE};
 static const uint8_t style_pages[]={PG_STYLES,PG_STYLES2,PG_STYLES3};
 static const uint8_t guide_pages[]={PG_KEYS,PG_MAP,PG_PADS,PG_PADS2,PG_PADS3,PG_PADS4,PG_SHORT};
 static const uint8_t lock_pages[]={PG_LOCK,PG_TOOLS};

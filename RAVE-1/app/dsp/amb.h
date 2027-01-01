@@ -25,6 +25,11 @@
 #include <stdint.h>
 
 extern volatile int rave_gate,rave_mute,rave_rumble,rave_locks,rave_motif;
+extern volatile unsigned en_elapsed;
+extern volatile int en_finished,en_outro,en_scene;
+void en_score(int index,int value);
+void en_duration(int minutes);
+void en_build(int bars);
 #define EN_SR 44100.0f
 #define EN_NDRUM 6                     /* the drum lanes: kick, snare, clap, closed hat, open hat, perc */
 #define EN_NLANE EN_NDRUM
@@ -106,7 +111,7 @@ enum { RAVE_MIX, RAVE_BREAK, RAVE_CUT };
 void en_transition(int mode,int bars);
 void en_output(int master,int rumble,int duck,int limit);
 void en_bar_set(int param,int value);
-void en_swap(int gate,int rumble,int acid);
+void en_swap(int rumble,int acid);
 void en_set(int param, int value);
 void en_pool(uint32_t pool);                   /* the scale, relative to the root (bit 0 always set) */
 void en_play(int on);                          /* play / stop (the tails ring on) */

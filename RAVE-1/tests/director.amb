@@ -1,0 +1,42 @@
+wait 500
+expect journey 2
+expect duration 0
+expect identity 85
+tap GLO
+turn K2 -2
+expect menu 23
+shot director.png
+turn SELECT 1
+turn K1 1
+expect duration 1
+turn K2 1
+wait 2600
+shot composer.png
+turn K1 15
+expect identity 100
+tap HOME
+wait 3500
+reboot
+wait 500
+expect duration 1
+expect identity 100
+shot timer.png
+tap PLAY
+wait 3100
+expect elapsed 0
+tap PLAY
+wait 1777500
+expect outro 1
+expect playing 1
+shot outro.png
+wait 23000
+expect done 1
+expect elapsed 1800
+expect playing 0
+expect parsbad 0
+shot complete.png
+tap PLAY
+wait 1200
+expect playing 1
+expect done 0
+expect elapsed 1

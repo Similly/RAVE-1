@@ -6,7 +6,15 @@ volatile int rave_gate,rave_mute,rave_rumble,rave_locks,rave_motif;
 static float gate_gain, rum_gain, lead_phase, lead_inc, lead_env, lead_attack;
 static float rum_delay[2048],rum_low;
 static unsigned rum_pos;
-static const uint16_t gates[]={0x4444,0xeeee,0x6aaa,0x4144};
+volatile unsigned en_elapsed;
+volatile int en_finished,en_outro,en_scene;
+static unsigned elapsed_frames,limit_frames;
+static float finale,scene_gain,lead_left,lead_right,impact,reverse_env,fx_phase;
+static uint16_t pending_score[42],lead_mask;
+static int lead_voice,metal,genre,bass_style,build_len,requested_build;
+static unsigned fx_seed;
+static float air_lp,gate_pad,reverse_gain,final_layers;
+static uint32_t reverse_pos;
 
 #if defined EN_HOST || defined PLAT_HOST
 #define EN_POOL
@@ -444,7 +452,7 @@ const char *en_chord_name(const int *pcs, int n, char *buf)
 }
 
 /* ------------------------------------------------------------ commands --- */
-enum { C_SET, C_POOL, C_PLAY, C_NEXT, C_FREEZE, C_SEED, C_PANIC, C_CLOCK, C_REGROW, C_SECTION, C_FX, C_MUTE, C_NOTE, C_HUSH, C_BAR_SET, C_SWAP, C_TRANSITION };
+enum { C_SET, C_POOL, C_PLAY, C_NEXT, C_FREEZE, C_SEED, C_PANIC, C_CLOCK, C_REGROW, C_SECTION, C_FX, C_MUTE, C_NOTE, C_HUSH, C_BAR_SET, C_SWAP, C_TRANSITION, C_SCORE, C_DURATION };
 static uint8_t muted;                            /* remote: no sound, no MIDI (C_MUTE, after what's queued) */
 static uint8_t hush;                             /* a store while playing: fade out, hold, fade back in (C_HUSH) */
 static float hush_g = 1.0f;                      /* its gain, 0..1 */
@@ -461,6 +469,9 @@ static void post(uint32_t c, int a, int b)
     BARRIER();
     q_w = w + 1;
 }
+void en_score(int index,int value){post(C_SCORE,index,value);}
+void en_duration(int minutes){post(C_DURATION,minutes,0);}
+void en_build(int bars){post(C_SECTION,EN_CMD_BUILD,bars);}
 void en_transition(int mode,int bars) { post(C_TRANSITION,mode,bars); }
 static volatile float master_trim=1.0f,rum_trim=1.0f,duck_trim=1.0f,ceiling=1.0f;
 static float master_now=1.0f;
@@ -472,7 +483,7 @@ void en_output(int master,int rumble,int duck,int limit){
     ceiling=limit==1?0.707946f:limit==2?0.501187f:1.0f;
 }
 void en_bar_set(int p,int v) { post(C_BAR_SET,p,v); }
-void en_swap(int gate,int rumble,int regen) { post(C_SWAP,gate,rumble|(regen<<8)); }
+void en_swap(int rumble,int regen) { post(C_SWAP,0,rumble|(regen<<8)); }
 void en_set(int p, int v) { post(C_SET, p, v); }
 void en_pool(uint32_t pool) { post(C_POOL, 0, (int)(pool & 0xFFFu)); }
 void en_play(int on) { post(C_PLAY, on, 0); }
@@ -1320,9 +1331,10 @@ static void section_cmd(int c)                  /* the player's: on the bar */
     } else if (c == EN_CMD_BUILD) {
         if (sec != SEC_BUILD) {
             sec = SEC_BUILD;
-            sec_bars = 4;
+            sec_bars=build_len=requested_build;
         }
     } else if (sec != SEC_GROOVE) {             /* the drop */
+        if(sec==SEC_BUILD)impact=1.0f;
         sec = SEC_GROOVE;
         if (frand() < 0.4f + 0.5f * evolve)
             change_pending = 1;
@@ -1343,7 +1355,7 @@ static void drum_fire(int d, float vel)
     switch (d) {
     case L_KICK: {                              /* a sine dropping fast from (five) times its note */
         float f = mtof((float)kick_note() + lane_tune[0]);
-        v->inc = f * KK->k_start * (1.0f / EN_SR);
+        v->inc = f * KK->k_start * (genre==5?1.18f:genre>=7?0.83f:1.0f) * (1.0f / EN_SR);
         v->inc_end = f * (1.0f / EN_SR);
         v->adec = fm_expf(-6.9f / ((KK->k_dec0 + KK->k_dec1 * dec) * EN_SR));
         v->ph = 0.0f;
@@ -1382,7 +1394,7 @@ static void drum_fire(int d, float vel)
         float f = KP->p_freq * tf;
         v->inc = f * 2.0f * (1.0f / EN_SR);
         v->inc_end = f * (1.0f / EN_SR);
-        v->inc2 = KP->p_ratio;                   /* the modulator's ratio */
+        v->inc2 = KP->p_ratio*(1.0f+0.21f*metal);                   /* the modulator's ratio */
         v->idx = KP->p_idx;
         v->ph = v->ph2 = 0.0f;
         v->adec = fm_expf(-6.9f / ((0.04f + 0.35f * dec) * EN_SR));
@@ -1440,7 +1452,7 @@ static void rpt_engage(int r);
 static void apply(int p,int v);
 static int16_t staged[P_NPARAMS];
 static uint8_t dirty[P_NPARAMS];
-static int swap_pending,swap_gate,swap_energy,regen_acid;
+static int swap_pending,swap_energy,regen_acid;
 static int fade_request,fade_kind,fade_step,fade_bars=8,requested_bars=8;
 static float wet_mix=1.0f,pad_mix=1.0f;
 static void swap_on_bar(void)
@@ -1451,20 +1463,36 @@ static void swap_on_bar(void)
         dirty[p]=0;
     }
     if(!(rave_locks&1)){
+        for(int p=0;p<EN_NPAT;p++)for(int l=0;l<EN_NLANE;l++)
+            en_pats[p][l]=pending_score[p*EN_NLANE+l];
+        genre=pending_score[40]>>8;
+        metal=(pending_score[40]>>4)&15;
         /* A pending drum variation belongs to the outgoing track. */
         dd_in=-1;dd_bars=0;dd_fill=0;
         pat_next=par[P_PATTERN];
     }
-    rave_gate=swap_gate;
+    if(!(rave_locks&2)){
+        rave_gate=pending_score[41];
+        bass_style=pending_score[40]>>8;
+    }
     rave_rumble=swap_energy;
     if(regen_acid&&!acid.play){
         if(acid.note)midi(0x83,acid.note,0);
         acid.note=0;
         acid.amp=acid.amp_t=0.0f;
         acid.gate_left=ac_pos=0;
-        rave_motif=1;
+        unsigned theme=pending_score[38];
+        ac_gate=pending_score[36];ac_accent=pending_score[37];ac_slide=0;
+        for(int i=0;i<16;i++){
+            int cell=(theme>>(4*(i&3)))&15;
+            ac_off[i]=(int8_t)(2*(cell%3)+(i>=12&&(theme&1)));
+            ac_oct[i]=(cell>>3)&&par[P_AC_RANGE]>1&&i>=8;
+            if((int)((theme+37*i)%100)<par[P_AC_SLIDE])ac_slide|=1u<<i;
+        }
+        motif_copy(1,0);ac_publish();rave_motif=0;
     }
     if(!(rave_locks&8)){
+        lead_mask=pending_score[39];lead_voice=pending_score[40]&15;
         lead_env=0.0f;
         for(int i=0;i<EN_NPAD;i++)if(!pad[i].play){
             pad[i].amp=0.0f;
@@ -1530,7 +1558,7 @@ static void tick(void)
                 hit = 0;
             else if (l == L_SNARE) {            /* the roll: quarters, eighths, sixteenths */
                 hit = sec_bars > 2 ? (st & 3) == 0 : sec_bars == 2 ? (st & 1) == 0 : 1;
-                vel = 0.3f + 0.7f * ((float)(4 - sec_bars) * 16.0f + (float)st) / 64.0f;
+                vel = 0.3f + 0.7f * ((float)(build_len-sec_bars)*16.0f+(float)st)/(16.0f*build_len);
             }
         }
         if ((fill_hold || (dd_fill && st >= 8 && sec == SEC_GROOVE)) && (l == L_SNARE || l == L_HAT)) {   /* FILL; drift's */
@@ -1585,9 +1613,11 @@ static void tick(void)
         }
     }
     /* Independent pluck uses the current pad chord, alternating octaves. */
-    if(par[P_PAD]>=23 && !(st&1) && !(rave_mute&128)){
+    uint16_t phrase=lead_mask;
+    if(lead_voice==1&&(bars&1))phrase=(uint16_t)((phrase>>3)|(phrase<<13));
+    if(par[P_PAD]>=23 && (phrase&(1u<<st)) && !(rave_mute&128)){
         static const uint8_t order[]={0,2,1,3,2,1,0,2};
-        int note=(int)pad[order[st>>1]].target;
+        int note=(int)pad[order[(st+(bars&1)*3)&7]].target;
         if(note>0 && note<100){
             lead_inc=mtof((float)(note+(st==6?12:0)))/EN_SR;
             lead_env=1.0f;lead_attack=0.0f;
@@ -2173,6 +2203,10 @@ void en_init(void)
     q_r = q_w = 0;
     en_playing=en_frozen=en_ext=0;
     en_bars=0;
+    elapsed_frames=limit_frames=en_elapsed=en_finished=en_outro=0;
+    finale=scene_gain=1.0f;en_scene=0;requested_build=build_len=4;
+    impact=reverse_env=fx_phase=lead_left=lead_right=0.0f;fx_seed=1;
+    air_lp=reverse_gain=0.0f;gate_pad=final_layers=1.0f;
     fade_kind=fade_request=swap_pending=0;
     wet_mix=pad_mix=1.0f;
     for(i=0;i<P_NPARAMS;i++)dirty[i]=0;
@@ -2238,6 +2272,8 @@ static void play_start(int from_top)
         pad_lfo.ph = drone_lfo.ph = 0.0f;
     }
     pulse_left = 0.0f;
+    if(en_finished){elapsed_frames=en_elapsed=en_finished=en_outro=0;finale=1.0f;master_now=0;}
+    final_layers=1.0f;
     en_playing = 1;
     pad_gate = 1.0f;
     for (i = 0; i < EN_NPAD; i++)               /* from silence: the breaths start over, overlapping */
@@ -2262,6 +2298,7 @@ static void play_stop(void)
     en_playing = 0;
     swap_on_bar();
     fade_request=fade_kind=0;
+    reverse_env=impact=reverse_gain=0.0f;
     sec=SEC_GROOVE;
     sec_req=0;
     drum_publish();
@@ -2394,7 +2431,20 @@ static void fx_control(uint32_t n)              /* once a chunk: what the held e
     }
     /* Short pre-cut ramp on the last sixteenth, without touching drums. */
     if(fade_request==1+RAVE_CUT)bass_gain=pad_gain=acid_gain=wet=0.0f;
+    /* Smooth arrangement changes independently of panel levels and mutes. */
+    int scene=en_scene;
+    float focus=scene==0?0.52f:scene==6?0.78f:scene==7?0.62f:1.0f;
+    scene_gain+=fm_clampf(focus-scene_gain,-dt*0.34f,dt*0.34f);
+    if(!(rave_locks&4))acid_gain*=scene_gain;
+    if(!(rave_locks&8))pad_gain*=scene_gain;
+    if(!(rave_locks&1))tops_gain*=0.6f+0.4f*scene_gain;
+    acid_gain*=final_layers;tops_gain*=final_layers;
+    bass_gain*=fm_minf(1.0f,final_layers*2.0f);
+    kick_gain*=fm_minf(1.0f,finale*finale);
     wet_mix+=fm_clampf(wet-wet_mix,-dt*120.0f,dt*120.0f);
+    float pulse_pad=(lead_voice==2&&en_playing&&sec==SEC_GROOVE&&((sixteenth-1)&1))?0.48f:1.0f;
+    gate_pad+=fm_clampf(pulse_pad-gate_pad,-dt*12.0f,dt*12.0f);
+    pad_gain*=gate_pad;
     pad_mix+=fm_clampf(pad_gain-pad_mix,-dt*120.0f,dt*120.0f);
     fx_on = m;
     for (t = 0; t < EN_NTRACK; t++) {           /* mute and solo: 5 ms ramps */
@@ -2465,6 +2515,17 @@ static inline void fx_master(float *pl, float *pr)   /* one sample of the master
     float l = *pl, r = *pr;
     if (bmode == BM_LIVE || bmode == BM_STOP)
         rb_write(l, r);
+    /* Read the recent master backwards during the last two sixteenths.
+     * Tap after the write so the swell cannot feed back into itself. */
+    if(en_playing&&sec==SEC_BUILD&&sec_bars==1&&((sixteenth-1)&15)>=14&&bmode==BM_LIVE){
+        if(reverse_gain==0.0f)reverse_pos=2*(rb_w-2);
+        reverse_gain=fm_minf(0.13f,reverse_gain+0.000012f);
+    }else reverse_gain=fm_maxf(0.0f,reverse_gain-0.00032f);
+    if(reverse_gain>0.0f){
+        unsigned index=2*((reverse_pos-->>1)%RB_N);
+        l+=rb[index]*(reverse_gain/12000.0f);
+        r+=rb[index+1]*(reverse_gain/12000.0f);
+    }
     if (bmode != BM_LIVE) {
         float bl = 0.0f, br = 0.0f, w = 1.0f;
         if (bmode == BM_RPT) {
@@ -2521,11 +2582,18 @@ static void drain(void)
         BARRIER();
         q_r++;
         switch (c >> 24) {
+        case C_SCORE:if(a<42)pending_score[a]=(uint16_t)b;break;
+        case C_DURATION:
+            limit_frames=(unsigned)a*60u*44100u;
+            if(!en_finished&&(!limit_frames||elapsed_frames<limit_frames)){
+                en_outro=0;finale=final_layers=1.0f;
+            }
+            break;
         case C_BAR_SET:
             if(a<P_NPARAMS){staged[a]=(int16_t)b;dirty[a]=1;}
             break;
         case C_SWAP:
-            swap_pending=1;swap_gate=a;swap_energy=b&255;regen_acid=b>>8;
+            swap_pending=1;swap_energy=b&255;regen_acid=b>>8;
             if(!en_playing)swap_on_bar();
             break;
         case C_TRANSITION: fade_request=a+1;requested_bars=b;break;
@@ -2575,6 +2643,7 @@ static void drain(void)
         case C_NOTE: note_cmd(a, b & 0x7F, b >> 8); break;
         case C_REGROW: regrow(); break;
         case C_SECTION:
+            if(a==EN_CMD_BUILD)requested_build=b==8?8:4;
             if (a == EN_CMD_BREAK && sec != SEC_GROOVE && sec != SEC_BUILD)
                 break;                          /* already down */
             sec_req = a + 1;
@@ -2848,6 +2917,9 @@ static void render_bass(uint32_t n)
             x = (blep_saw(p0, i0) + blep_saw(p1, i1) + blep_saw(p2, i2)) * dsaw;
             break;
         }
+        if(bass_style==1)x=0.72f*x+0.28f*sine(sp);
+        if(bass_style==5)x=0.8f*x+0.2f*sine_any(p1+0.13f*sine(mp));
+        if(bass_style>=7)x=fm_tanhf(1.8f*x)*0.82f;
         x += dsub * sine(sp);
         p0 += i0;
         p1 += i1;
@@ -2870,8 +2942,9 @@ static void render_bass(uint32_t n)
         x = svf_lp(x, bass.c2, &bass.s[2]);
         amp += (tgt - amp) * rate;
         x = fm_tanhf(x * drv) * amp * g * TG(TR_DRONE, j);
-        float open = bass.play || (gates[rave_gate & 3] >> ((sixteenth-1u)&15u) & 1u) ? 1.0f : 0.02f;
-        gate_gain += (open-gate_gain)*0.008f;
+        float open = bass.play || ((unsigned)rave_gate >> ((sixteenth-1u)&15u) & 1u) ? 1.0f : 0.02f;
+        if(!bass.play&&bass_style==5&&(float)(step_t+j)>step_len*0.76f)open=0.0f;
+        gate_gain += (open-gate_gain)*(bass_style==5?0.018f:0.008f);
         x *= gate_gain;
         mixl[j] += x;
         mixr[j] += x;
@@ -3313,9 +3386,17 @@ static void render_chunk(int32_t *out, uint32_t n, float gain)
         float gain_lead=en_playing && !(rave_mute&128) ? (float)par[P_PAD]*0.0016f:0.0f;
         for(j=0;j<n;j++){
             lead_attack+=(1.0f-lead_attack)*0.012f;
-            float x=gain_lead*lead_attack * pad_mix*lead_env*TG(TR_PAD,j)*sine(lead_phase);
+            float voice=sine(lead_phase);
+            if(lead_voice==1)voice=sine_any(lead_phase+0.22f*lead_env*sine_any(lead_phase*3.0f));
+            if(lead_voice==2){
+                float a=lead_inc*0.993f,b=lead_inc*1.008f;
+                voice=(blep_saw(lead_phase,lead_inc)+blep_saw(lead_left,a)+blep_saw(lead_right,b))*0.33f;
+                lead_left+=a;if(lead_left>=1.0f)lead_left-=1.0f;
+                lead_right+=b;if(lead_right>=1.0f)lead_right-=1.0f;
+            }
+            float x=gain_lead*lead_attack*pad_mix*lead_env*TG(TR_PAD,j)*voice;
             lead_phase+=lead_inc;if(lead_phase>=1.0f)lead_phase-=1.0f;
-            lead_env*=0.99961f;
+            lead_env*=lead_voice==2?0.99981f:0.99961f;
             mixl[j]+=x;mixr[j]+=x;esend[j]+=x*0.42f;
         }
     }
@@ -3337,6 +3418,22 @@ static void render_chunk(int32_t *out, uint32_t n, float gain)
             mixl[j] += nzl[j] * pk;
             mixr[j] += nzr[j] * pk;
             rsend[j] += (nzl[j] + nzr[j]) * pk * 0.15f;
+        }
+    }
+    /* A pitched riser, filtered air and a reverse swell resolve to a low impact.
+     * Separate random stream and gain from the continuous noise layer. */
+    if(en_playing&&(sec==SEC_BUILD||impact>0.0001f||reverse_env>0.0001f)){
+        float rise=sec==SEC_BUILD?1.0f-((float)sec_bars-(float)((sixteenth-1)&15)*0.0625f)/build_len:0.0f;
+        for(j=0;j<n;j++){
+            reverse_env+=(rise*rise-reverse_env)*0.001f;
+            fx_seed=fx_seed*1664525u+1013904223u;
+            float air=(float)(int32_t)fx_seed*(1.0f/2147483648.0f);
+            air_lp+=(air-air_lp)*(0.025f+0.4f*rise*rise);
+            fx_phase+=(impact>0.001f?48.0f+72.0f*impact:180.0f+720.0f*rise*rise)/EN_SR;
+            if(fx_phase>=1.0f)fx_phase-=1.0f;
+            float f=(sine(fx_phase)*(0.035f*impact+0.009f*reverse_env)+0.009f*air_lp*reverse_env)*TG(TR_SNARE,j);
+            impact*=0.99965f;
+            mixl[j]+=f;mixr[j]+=f;
         }
     }
     gate_g = gg;
@@ -3366,7 +3463,7 @@ static void render_chunk(int32_t *out, uint32_t n, float gain)
     }
     duck_env = fm_flush(de);
     const float cap=ceiling, output_gain=gain/cap, output_scale=8300000.0f*cap;
-    const float trim=master_trim;
+    const float trim=master_trim*finale;
     for (j = 0; j < n; j++) {
         float wl, wr, l, r, el, er, xl, xr;
         echoes(wet_mix * (esend[j] * eg + throw_amt * 0.5f * (mixl[j] + mixr[j])), &el, &er, &xl, &xr);
@@ -3388,6 +3485,19 @@ static uint32_t arc_left;
 static void control(uint32_t n)                 /* once a chunk: the slow things */
 {
     int i;
+    if(en_playing){
+        if(limit_frames&&elapsed_frames>=limit_frames){
+            finale=0.0f;en_finished=1;en_outro=0;play_stop();
+        }else{
+            elapsed_frames+=n;en_elapsed=elapsed_frames/44100u;
+            if(limit_frames&&elapsed_frames+24u*44100u>=limit_frames){
+                en_outro=1;
+                float left=elapsed_frames<limit_frames?(float)(limit_frames-elapsed_frames)/44100.0f:0.0f;
+                final_layers=fm_clampf((left-8.0f)/16.0f,0.0f,1.0f);
+                finale=fm_minf(1.0f,left/12.0f);
+            }
+        }
+    }
     mods_step(n);
     heads_step(n);
     fx_control(n);

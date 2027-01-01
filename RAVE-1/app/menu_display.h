@@ -7,6 +7,12 @@ static const char *entry_value(int k,char *buf){
     if(k>=S_ALLOW&&k<S_MASTER)return v?"On":"Off";
     if(k>=M_LOCK&&k<M_LOCK+4)return rv.locks&(1<<(k-M_LOCK))?"Locked":"Free";
     switch(k){
+    case S_JOURNEY:return journeys[v];
+    case S_DURATION:{
+        static const char *const times[]={"Endless","30 min","60 min","90 min","120 min","180 min"};
+        return times[v];
+    }
+    case S_ARRANGE:return v==0?"Auto":v==1?"Steady":"Dramatic";
     case S_MODE:return modes[rv.mode];
     case S_PLAY:case S_GLOW:return v?"On":"Off";
     case S_TRANS:return transitions[rv.transition];
@@ -25,7 +31,7 @@ static const char *entry_value(int k,char *buf){
     case S_SCALE:return EN_MODE_NAME[v];
     case M_THEME:case M_MIDI:case M_TUNE:
         en_param_text(menu_par(k),proj.par[menu_par(k)],buf);return buf;
-    case M_VERSION:return "1.3.1";
+    case M_VERSION:return "2.0.0";
     case M_MAP:case M_HAND:case M_REMOTE:return "";
     case M_SLOT:return piece_name(menu.slot);
     case M_ALLOWED:v=enabled_styles();break;
@@ -45,6 +51,10 @@ static const char *entry_hint(const Entry *e){
     if(e->key>=S_KEY_AUTO&&e->key<=S_KEY_LIVE){
         static const char *const help[]={"Keep the current key.","Move every 3 to 5 tracks.","Move a fifth each track.","Wider jumps on BREAK drops."};
         return help[PREF(e->key)];
+    }
+    if(e->key==S_JOURNEY){
+        static const char *const hints[]={"AUTO follows style order.","AUTO builds up gradually.","AUTO rises and falls in waves.","AUTO holds high energy.","AUTO favors big drops.","AUTO settles into long grooves.","AUTO varies energy freely."};
+        return hints[PREF(S_JOURNEY)];
     }
     if(e->key==S_MODE)return mode_help[rv.mode];
     if(e->key==S_TRANS)return trans_help[rv.transition];
@@ -89,6 +99,18 @@ static void draw_settings(void){
             if(selected)cv_round(14+i*73,29,66,16,4,K_PANEL);
             text_c(47+i*73,29,&FONT_XS,k==S_MODE?modes[i]:transitions[i],selected?K_PAD:K_DIM);
         }
+    }
+    if(k==S_JOURNEY&&!menu.notice){
+        static const uint8_t preview[7][12]={
+            {2,3,4,5,6,7,8,9,8,7,6,5},{1,2,2,3,4,4,5,6,7,7,8,9},
+            {3,5,7,9,6,4,3,5,7,9,6,4},{8,9,9,8,6,8,9,9,8,6,8,9},
+            {3,6,9,4,7,10,3,6,9,4,7,10},{2,3,3,4,4,3,2,3,3,4,4,3},
+            {5,2,8,6,4,9,3,6,9,5,8,2}};
+        for(int i=0;i<12;i++){
+            int height=preview[PREF(k)][i]+2;
+            cv_rect(19+i*17,44-height,14,height,height>=10?K_ACC:K_PAD);
+        }
+        choices=1;
     }
     text_c(120,choices?46:36,text_w(&FONT_S,hint)>222?&FONT_XS:&FONT_S,hint,menu.confirm||menu.notice?K_ACC:K_TEXT);
     cv_rect(10,66,220,1,K_LINE);

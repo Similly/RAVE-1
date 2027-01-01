@@ -9,6 +9,7 @@ expect rave_mode 0
 wait 10800000
 expect playing 1
 expect track >21
+expect history 16
 expect parsbad 0
 expect peak_db_max -0.1
 expect peak_db_min -30

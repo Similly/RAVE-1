@@ -6,6 +6,13 @@ Turn MASTER down before you switch on. By default, RAVE-1 starts playing Acid Te
 
 In the emulator, click Switch on and use Space for PLAY. Drag a knob vertically or use the scroll wheel. Hold Shift while clicking a button to latch it, then click again to release. Press Esc to return HOME.
 
+## Try a 30-minute set
+
+1. On HOME press GLO. Turn knob 1 one click left from JAM to AUTO.
+2. Turn knob 2 two clicks left to Set director. Leave Journey on Waves.
+3. Move SELECT one click to Set length. Turn knob 1 one click right from Endless to 30 min.
+4. Press HOME. Time left appears beneath the track progress bar. Turn PRESETS for a different style at any time.
+
 ## Shape the groove
 
 On HOME, turn SELECT to change the target tempo between 70 and 190 BPM. The large number shows the current BPM. The progress bar tracks the arrangement. By default, tempo changes take 16 bars in whole BPM steps. External MIDI clock takes priority.
@@ -51,7 +58,39 @@ Turn SELECT to move between rows. Knob 1 changes the highlighted value. Knob 2 j
 - **System** adjusts theme, key lighting, MIDI output and tuning.
 - **Device** shows the firmware version, panel guide, favorites and settings reset. Press EDIT twice to reset preferences while keeping favorites.
 
+- **Set director** controls the AUTO journey and the set timer.
+- **Composition** shapes the rhythm, melody and structure of new tracks.
+
 Settings save automatically after about two seconds of inactivity. Wait for SAVING to clear before switching off. Hold SEL on HOME for a live map of the first eight white keys. In the browser, choose Enlarge display above the panel for a larger view.
+
+## Set director
+
+From HOME press GLO and turn knob 2 two clicks left. The small graph illustrates the direction of the selected journey. JAM keeps your style. LIVE leaves the arrangement to you. Choose AUTO to hear the journey steer new tracks.
+
+- **Free** walks up and down the list of enabled styles, as in v1.3.
+- **Progressive** builds energy over a timed set or repeats a twelve-track climb in Endless.
+- **Waves** is the default. Six tracks form a rise and fall.
+- **Peak Time** stays intense with brief dips.
+- **Festival** aims for high peaks and favors longer breaks.
+- **Afterhours** favors softer profiles, fewer breaks and longer outros.
+- **Surprise** varies the target energy while respecting the style list and tempo range.
+
+**Diversity** penalizes recent repeats. **Continuity** favors smaller jumps in tempo and energy. The director keeps up to 16 tracks in memory during the session. It considers 12 possible combinations and chooses from the best three. A single enabled style stays selected. The Auto set page still controls the tempo limits and style list. Leave Energy on Profile to follow journey targets. Steady, Rising and Waves on the Energy row override the new track's energy knob.
+
+**Set length** works in every mode. Choose Endless or 30, 60, 90, 120 or 180 minutes of playing time. The timer counts from the beginning of the session, including music played before you changed the setting. PLAY pauses the count. REC holds the arrangement while the timer continues. The final 24 seconds thin out the layers, then the output fades over the final 12 seconds. SET END appears when playback stops. Press PLAY for a new set. A power cycle resets the clock and history. The chosen length is saved.
+
+## Composition
+
+From HOME press GLO and turn knob 2 one click left. Changes shape the next track. To try them now press HOME, then EDIT twice to generate another track.
+
+- **Style identity** keeps rhythms close to each style's signature at high values. At 100 the core patterns are most predictable.
+- **Complexity** changes the density of generated hits and the octave range. Lower values leave more space.
+- **Motif memory** controls how often a short acid theme returns during development and drops. Earlier tracks can lend their pitch contour to a new rhythm in the current key.
+- **Arrangement** offers Auto, Steady for uninterrupted grooves and Dramatic for two planned breaks. An explicit Breaks count on Generator takes priority.
+
+The nine styles have separate bass, percussion, accent and melody rules. Try the short gated bass in Psy Trance, the syncopation in Hardgroove and the layered saw lead in Hard Trance. Raise Melody to hear the lead. Builds can use a rising tone and filtered noise, a brief reverse swell and a low impact on the drop.
+
+HOME shows the current section. Intro, groove and development can lead to a breakdown, build and drop, then release and outro. The timing varies per track. During a transition the MIX, BREAK or CUT indicator takes priority.
 
 ## Key movement
 
@@ -82,7 +121,7 @@ Open GLO → Transitions and change the first row with knob 1. Alternatively, ho
 
 Turn PRESETS to browse. The last choice must settle for 350 ms before it can be queued at a bar boundary. Return to the current style to cancel before the transition starts. Once a transition is running, a new choice waits for it to finish. While stopped, style changes apply immediately. Outside HOME, PRESETS still selects a piece slot.
 
-AUTO starts with Acid Techno by default, progresses toward Hard Techno and then walks back through the styles. It reverses again at Hypnotic. At a constant 142 BPM, 160–256 bars take about 4½–7 minutes. Keep Evolve above zero and HOLD off to allow automatic changes.
+AUTO starts with Acid Techno by default. Choose Free for the original ordered style sequence. At a constant 142 BPM, 160–256 bars take about 4½–7 minutes. Keep Evolve above zero and HOLD off to allow automatic changes.
 
 ## Track controls
 
